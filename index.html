@@ -28,18 +28,28 @@ label{display:block;font-weight:600;font-size:13px;color:var(--soft);margin-bott
 
 <style>
 html.lc-locked body>*:not(#lcGate){visibility:hidden}
-#lcGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#0b2d87;overflow:auto}
-#lcGate::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.09) 3px,transparent 3.6px);background-size:44px 44px;pointer-events:none}
+#lcGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#0b2d87;overflow:auto;font-family:Fredoka,system-ui,sans-serif}
+#lcGate::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.08) 3px,transparent 3.6px);background-size:40px 40px;pointer-events:none}
 #lcGate[hidden],#lcGate .gbox[hidden]{display:none!important}
-#lcGate .gbox{position:relative;width:min(100%,400px);background:#fff;color:#0b2d87;border-radius:30px;padding:30px 26px 26px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35);display:grid;gap:10px}
-#lcGate img{height:64px;margin:0 auto 2px}
-#lcGate h1{font-size:24px;margin:0}
-#lcGate p{margin:0 0 6px;color:#4a63a8;font-size:15px}
-#lcGate input{text-align:center;font-size:18px;background:#f4fbff;border:2px solid #cfe6f3;color:#0b2d87}
-#lcGate input.pin{font-size:26px;letter-spacing:10px}
-#lcGate button{width:100%;min-height:48px;border-radius:999px;border:0;background:#0b2d87;color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+#lcGate .gwrap{position:relative;width:min(100%,430px)}
+#lcGate .gchars{display:flex;justify-content:space-between;align-items:flex-end;height:120px;margin:0 18px -22px;position:relative;z-index:0}
+#lcGate .gchars img{height:130px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+#lcGate .gbox{position:relative;z-index:1;background:#fff;color:#0b2d87;border-radius:28px;padding:28px 26px 24px;box-shadow:0 30px 70px rgba(0,0,0,.35);display:grid;gap:12px;text-align:left}
+#lcGate .ghead{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+#lcGate .ghead img{height:54px}
+#lcGate h1{font-size:24px;margin:0;line-height:1.1}
+#lcGate .ghead p{margin:2px 0 0;color:#4a63a8;font-size:14px}
+#lcGate label{display:block;font-weight:600;font-size:14px;color:#0b2d87;margin:0 0 4px}
+#lcGate input{width:100%;font:500 18px Fredoka,system-ui,sans-serif;background:#f4fbff;border:2px solid #cfe6f3;color:#0b2d87;border-radius:14px;padding:12px 14px;min-height:50px}
+#lcGate input:focus{outline:none;border-color:#1144b3;box-shadow:0 0 0 4px #dbe6ff}
+#lcGate input.pin{letter-spacing:8px}
+#lcGate input::placeholder{letter-spacing:0;color:#8fa3cf}
+#lcGate button{width:100%;min-height:52px;border-radius:999px;border:0;background:#0b2d87;color:#fff;font:700 17px Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #071f63;margin-top:4px}
+#lcGate button:active{transform:translateY(2px);box-shadow:0 4px 0 #071f63}
 #lcGate button:disabled{opacity:.6}
-#lcGate .gerr{min-height:20px;color:#c62828;font-size:14px}
+#lcGate .gerr{min-height:20px;color:#c62828;font-size:14px;text-align:center}
+#lcGate .gfoot{text-align:center;color:#cdeefb;font-size:13px;margin-top:14px;position:relative}
+#lcGate .gwait{text-align:center;color:#4a63a8}
 #lcWho{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:13px;box-shadow:0 6px 16px rgba(11,45,135,.12)}
 #lcWho button{min-height:30px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}
 #lcWho[hidden],#lcUsersBtn[hidden],#lcGames[hidden],#lcUCancel[hidden]{display:none!important}
@@ -60,28 +70,26 @@ html.lc-view #pf input,html.lc-view #pf select,html.lc-view #pf textarea{pointer
 #lcUm .uerr{color:#c62828;font-size:14px;min-height:20px}
 #lcUm .hint{font-size:13px;color:var(--soft);margin:6px 0 0}
 </style>
-<div id="lcGate">
+<div id="lcGate"><div class="gwrap">
+  <div class="gchars" aria-hidden="true"><img src="boy.webp" alt=""><img src="cookie.webp" alt="" style="height:96px"><img src="girl.webp" alt=""></div>
   <form class="gbox" id="lcLogin" hidden>
-    <img src="logo.webp" alt="Little Chef by Pista House">
-    <h1>Little Chef dashboard</h1>
-    <p>Sign in with your name and PIN</p>
-    <input id="lcName" autocomplete="username" placeholder="Your name" aria-label="Name" maxlength="30">
-    <input id="lcPin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="PIN" placeholder="••••">
-    <button type="submit" id="lcGo">Open dashboard</button>
+    <div class="ghead"><img src="logo.webp" alt="Little Chef by Pista House"><div><h1>Dashboard</h1><p>Sign in with your name and PIN</p></div></div>
+    <div><label for="lcName">Name</label><input id="lcName" autocomplete="username" placeholder="e.g. Faseeha" maxlength="30"></div>
+    <div><label for="lcPin">PIN</label><input id="lcPin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" placeholder="4–8 digits"></div>
+    <button type="submit" id="lcGo">Sign in</button>
     <div class="gerr" id="lcErr" role="alert" aria-live="polite"></div>
   </form>
   <form class="gbox" id="lcSetup" hidden>
-    <img src="logo.webp" alt="Little Chef by Pista House">
-    <h1>Welcome! First-time setup</h1>
-    <p>Create the main admin login. You'll add everyone else from inside.</p>
-    <input id="lcSName" placeholder="Your name" aria-label="Your name" maxlength="30">
-    <input id="lcSPin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="Choose a PIN (4 to 8 digits)">
-    <input id="lcSPin2" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Again" aria-label="Type the PIN again">
+    <div class="ghead"><img src="logo.webp" alt="Little Chef by Pista House"><div><h1>First-time setup</h1><p>Create the main admin login</p></div></div>
+    <div><label for="lcSName">Your name</label><input id="lcSName" placeholder="e.g. Faseeha" maxlength="30"></div>
+    <div><label for="lcSPin">Choose a PIN</label><input id="lcSPin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="4–8 digits"></div>
+    <div><label for="lcSPin2">Type the PIN again</label><input id="lcSPin2" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Same PIN"></div>
     <button type="submit" id="lcSGo">Create admin and open</button>
     <div class="gerr" id="lcSErr" role="alert" aria-live="polite"></div>
   </form>
-  <div class="gbox" id="lcWait"><img src="logo.webp" alt=""><p>Loading…</p></div>
-</div>
+  <div class="gbox gwait" id="lcWait"><div class="ghead" style="justify-content:center"><img src="logo.webp" alt=""></div><p>Loading…</p></div>
+  <p class="gfoot">Little Chef by Pista House · content &amp; games dashboard</p>
+</div></div>
 <div id="lcWho" hidden><span>Signed in as <b id="lcMe"></b></span><button type="button" id="lcUsersBtn" hidden>👥 Users</button><button type="button" id="lcOut">Log out</button></div>
 <div id="lcUm" hidden><div class="ubox" role="dialog" aria-modal="true" aria-labelledby="lcUmT">
   <div style="display:flex;align-items:center;gap:8px"><h2 id="lcUmT">Users and access</h2><button class="btn sm ghost" type="button" id="lcUmX" aria-label="Close" style="margin-left:auto">✕</button></div>
@@ -126,7 +134,7 @@ const slug = n => n.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g
 const email = (n, p) => `${slug(n)}.${p}@littlechef-dashboard.app`;
 const pass = (n, p) => `lc!${p}!${slug(n)}`;
 const show = id => ["lcLogin", "lcSetup", "lcWait"].forEach(x => $g(x).hidden = x !== id);
-let me = null, USERS = [], unsubUsers = null, editing = null, adapterGiven = false;
+let me = null, USERS = [], unsubUsers = null, editing = null, adapterGiven = false, settingUp = false;
 
 /* ---------- the db adapter the calendar page already uses ---------- */
 const wrapSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
@@ -154,8 +162,22 @@ async function importContent() {
     await b.commit();
   }
 }
-async function enter(user) {
-  const s = await getDoc(doc(fs, "users", user.uid)).catch(() => null);
+async function finishSetup(user, name) {
+  const b = writeBatch(fs);
+  b.set(doc(fs, "users", user.uid), { name, edit: true, games: true, users: true, createdAt: new Date().toISOString() });
+  b.set(doc(fs, "meta", "setup"), { admin: user.uid, at: new Date().toISOString() });
+  await b.commit();
+}
+async function enter(user, name) {
+  let s = await getDoc(doc(fs, "users", user.uid)).catch(() => null);
+  if (!s || !s.exists()) {
+    /* first account whose setup didn't finish: finish it now */
+    let setupDone = true; try { setupDone = (await getDoc(doc(fs, "meta", "setup"))).exists(); } catch (e) {}
+    if (!setupDone) {
+      const nm = name || (user.email || "").split(".")[0].replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()) || "Admin";
+      try { await finishSetup(user, nm); s = await getDoc(doc(fs, "users", user.uid)); } catch (e) { console.error(e); }
+    }
+  }
   if (!s || !s.exists()) { await signOut(auth); show("lcLogin"); $g("lcErr").textContent = "This login has been removed. Ask the admin."; return; }
   me = { uid: user.uid, ...s.data() };
   if (me.edit) await importContent().catch(e => console.error(e));
@@ -170,6 +192,7 @@ async function enter(user) {
   }, () => {});
 }
 onAuthStateChanged(auth, async user => {
+  if (settingUp) return;
   if (user) return enter(user);
   me = null; if (unsubUsers) { unsubUsers(); unsubUsers = null; }
   if (adapterGiven) { location.reload(); return; }
@@ -183,8 +206,8 @@ $g("lcLogin").onsubmit = async e => {
   if (!n) { err.textContent = "Enter your name."; return; }
   if (!/^\d{4,8}$/.test(p)) { err.textContent = "Enter your 4–8 digit PIN."; return; }
   $g("lcGo").disabled = true; err.textContent = "";
-  try { await signInWithEmailAndPassword(auth, email(n, p), pass(n, p)); }
-  catch (x) { err.textContent = x.code === "auth/too-many-requests" ? "Too many tries. Wait a minute and try again." : "That name and PIN don't match. Try again."; $g("lcPin").select(); }
+  try { settingUp = true; const c = await signInWithEmailAndPassword(auth, email(n, p), pass(n, p)); settingUp = false; await enter(c.user, n); }
+  catch (x) { settingUp = false; err.textContent = x.code === "auth/too-many-requests" ? "Too many tries. Wait a minute and try again." : "That name and PIN don't match. Try again."; $g("lcPin").select(); }
   $g("lcGo").disabled = false;
 };
 $g("lcSetup").onsubmit = async e => {
@@ -192,14 +215,13 @@ $g("lcSetup").onsubmit = async e => {
   if (!n) { err.textContent = "Enter your name."; return; }
   if (!/^\d{4,8}$/.test(p)) { err.textContent = "The PIN must be 4 to 8 digits."; return; }
   if (p !== $g("lcSPin2").value.trim()) { err.textContent = "The two PINs don't match."; return; }
-  $g("lcSGo").disabled = true; err.textContent = "Setting up…";
+  $g("lcSGo").disabled = true; err.textContent = "Setting up…"; settingUp = true;
   try {
-    const c = await createUserWithEmailAndPassword(auth, email(n, p), pass(n, p));
-    const b = writeBatch(fs);
-    b.set(doc(fs, "users", c.user.uid), { name: n, edit: true, games: true, users: true, createdAt: new Date().toISOString() });
-    b.set(doc(fs, "meta", "setup"), { admin: c.user.uid, at: new Date().toISOString() });
-    await b.commit(); await enter(c.user);
-  } catch (x) { console.error(x); err.textContent = "Couldn't finish setup. Refresh and try again."; }
+    let c;
+    try { c = await createUserWithEmailAndPassword(auth, email(n, p), pass(n, p)); }
+    catch (x) { if (x.code === "auth/email-already-in-use") c = await signInWithEmailAndPassword(auth, email(n, p), pass(n, p)); else throw x; }
+    await finishSetup(c.user, n); settingUp = false; await enter(c.user, n);
+  } catch (x) { console.error(x); settingUp = false; err.textContent = "Couldn't finish setup. Check the PIN and try again."; }
   $g("lcSGo").disabled = false;
 };
 $g("lcOut").onclick = () => signOut(auth);
