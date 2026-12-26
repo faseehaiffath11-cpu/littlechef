@@ -468,7 +468,7 @@ html.lc-tab-leads header.top,html.lc-tab-leads main,html.lc-tab-leads #lcWho{dis
 .ldt input{max-width:340px}.ldt select{max-width:200px}
 .ldt .n{margin-left:auto;font-size:14px;color:var(--soft)}
 .ldw{background:var(--panel);border-radius:24px;box-shadow:0 6px 18px rgba(19,54,163,.08);overflow:auto}
-.ldtab{width:100%;border-collapse:collapse;font-size:14px;min-width:980px}
+.ldtab{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 .ldtab th{position:sticky;top:0;background:#1336a3;color:#fff;text-align:left;padding:10px 12px;font-weight:600;white-space:nowrap}
 .ldtab td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .ldtab tr.r{cursor:pointer}.ldtab tr.r:hover td{background:var(--panel2)}
@@ -497,7 +497,7 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
     <select id="ldC" aria-label="Source"></select>
     <span class="n" id="ldN"></span>
   </div>
-  <div class="ldw"><table class="ldtab"><thead><tr><th>School / name</th><th>Status</th><th>Contact</th><th>Students · grades</th><th>First contact</th><th>Follow-up</th><th>Notes</th></tr></thead><tbody id="ldB"><tr><td colspan="7" class="muted">Loading leads…</td></tr></tbody></table></div>
+  <div class="ldw"><table class="ldtab"><thead><tr><th>School / name</th><th>Status</th><th>Contact</th><th>Students · grades</th><th>First contact</th><th>Follow-up</th></tr></thead><tbody id="ldB"><tr><td colspan="6" class="muted">Loading leads…</td></tr></tbody></table></div>
 </section>
 <div class="ldm" id="ldM" hidden><form id="ldF">
   <div class="hd"><h3 id="ldFT">Lead</h3><button type="button" class="btn sm" id="ldX">Close</button></div>
@@ -538,7 +538,7 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
     $l("ldK").innerHTML = KP.map(k => `<button type="button" data-k="${k[0]}" class="${filt === k[0] ? "on" : ""}"><b>${L.filter(k[2]).length}</b><span>${e(k[1])}</span></button>`).join("");
     const R = L.filter(x => kf(x) && (!s || (s === "-" ? !x.status : x.status === s)) && (!c || x.source === c) && (!q || [x.name, x.phone, x.contact, x.ig, x.notes, x.grades, x.month].join(" ").toLowerCase().includes(q)));
     $l("ldN").textContent = `${R.length} of ${L.length}`;
-    $l("ldB").innerHTML = R.length ? R.map(x => `<tr class="r" data-id="${e(x.id)}"><td><div class="nm">${e(x.name)}</div><div class="sub">${e(x.source || "")}</div></td><td>${pill(x.status)}</td><td><div>${e(x.contact || "")}</div><div class="sub">${e(x.phone || "")}</div><div class="lact" style="margin-top:6px">${acts(x)}</div></td><td>${e(x.students || "")}${x.grades ? `<div class="sub">${e(x.grades)}</div>` : ""}</td><td>${e(fd(x.first))}</td><td>${x.next ? `<b style="color:${x.next <= today() ? "#c62828" : "inherit"}">${e(fd(x.next))}</b>` : ""}${x.month ? `<div class="sub">Wants: ${e(x.month)}</div>` : ""}</td><td><div class="nt">${e(x.notes || "")}</div></td></tr>`).join("") : `<tr><td colspan="7" class="muted">${L.length ? "No leads match." : "No leads yet."}</td></tr>`;
+    $l("ldB").innerHTML = R.length ? R.map(x => `<tr class="r" data-id="${e(x.id)}"><td><div class="nm">${e(x.name)}</div><div class="sub">${e(x.source || "")}</div></td><td>${pill(x.status)}</td><td><div>${e(x.contact || "")}</div><div class="sub">${e(x.phone || "")}</div><div class="lact" style="margin-top:6px">${acts(x)}</div></td><td>${e(x.students || "")}${x.grades ? `<div class="sub">${e(x.grades)}</div>` : ""}</td><td>${e(fd(x.first))}</td><td>${x.next ? `<b style="color:${x.next <= today() ? "#c62828" : "inherit"}">${e(fd(x.next))}</b>` : ""}${x.month ? `<div class="sub">Wants: ${e(x.month)}</div>` : ""}</td></tr>`).join("") : `<tr><td colspan="6" class="muted">${L.length ? "No leads match." : "No leads yet."}</td></tr>`;
   }
   function open(id) {
     edit = id; const x = id ? L.find(y => y.id === id) : {};
@@ -561,7 +561,7 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
   window.addEventListener("lc-me", ev => { me = ev.detail; });
   window.LCLEADS = { open: async () => { if (started) return; started = true; db = await window.__fsdb;
     db.collection("leads").onSnapshot(snap => { L = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.first || "").localeCompare(a.first || "") || (a.order || 0) - (b.order || 0)); $l("ldSync").textContent = ""; render(); },
-      err => { console.error(err); $l("ldB").innerHTML = `<tr><td colspan="7" class="muted">Couldn't load leads. Ask Faseeha to check access.</td></tr>`; }); } };
+      err => { console.error(err); $l("ldB").innerHTML = `<tr><td colspan="6" class="muted">Couldn't load leads. Ask Faseeha to check access.</td></tr>`; }); } };
 })();
 </script>
 
