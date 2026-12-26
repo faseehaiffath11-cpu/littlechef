@@ -291,7 +291,8 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
 <nav id="lcTabs" aria-label="Dashboard sections">
   <span class="tl"><img src="logo.webp" alt="">Admin panel</span>
   <button type="button" data-tab="cal" class="on">📅 Content calendar</button>
-  <button type="button" data-tab="games" id="tabGames">🎮 Games admin</button>
+  <button type="button" data-tab="games" id="tabGames">🎮 Games dashboard</button>
+  <button type="button" data-tab="allgames" id="tabAll">🕹️ All 14 games</button>
   <button type="button" data-tab="users" id="tabUsers" hidden>👥 Users</button>
   <span class="sp"></span><span class="who" id="tabWho"></span>
   <button type="button" id="tabOut">Log out</button>
@@ -344,17 +345,17 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
 #lcGamesPane .gc{background:var(--panel);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
 #lcGamesPane .gc.live{border-color:var(--lime2);box-shadow:0 0 0 4px rgba(182,221,115,.35)}
 #lcGamesPane .gc .th{aspect-ratio:16/9;background:#cdeefb center/cover no-repeat;display:grid;place-items:center;font-size:54px}
-#lcGamesPane .gc .bd{padding:14px;display:grid;gap:6px;flex:1}
+#lcGamesPane .gc .bd{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
 #lcGamesPane .gc h4{margin:0;font-size:19px}
 #lcGamesPane .gc p{margin:0;color:var(--soft);font-size:14px}
-#lcGamesPane .st{justify-self:start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel2)}
+#lcGamesPane .st{justify-self:start;align-self:start;height:fit-content;line-height:1.4;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel2)}
 #lcGamesPane .st.live{background:var(--lime);color:#0b2d87}#lcGamesPane .st.next{background:#dbe6ff;color:#1144b3}
 #lcGamesPane .gc .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
 #lcGamesPane .gc .meta b{color:var(--ink)}
 #lcGamesPane .gc .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px}
 </style>
 <div id="lcGamesPane" hidden>
-  <div class="gsub"><button type="button" data-gv="dash" class="on">📊 Dashboard</button><button type="button" data-gv="all">🎮 All games</button>
+  <div class="gsub"><button type="button" data-gv="dash" class="on">📊 Dashboard</button><button type="button" data-gv="all">🎮 All 14 games</button>
     <a class="btn sm" id="gpHub" href="https://littlechefgames.netlify.app/" target="_blank" rel="noopener" style="margin-left:auto">Open game site ↗</a></div>
   <div id="gpMsg"></div>
   <div id="gvDash">
@@ -406,7 +407,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
     $p("gpChipG").textContent="🎮 "+g.title; $p("gpChipC").textContent="⏰ "+(live?left(r.last):"Ended "+fmt(r.last));
     $p("gpBoard").innerHTML='<tr><td colspan="4">Loading…</td></tr>'; $p("gpPl").innerHTML='<tr><td colspan="6">Loading…</td></tr>';
     const [st,lb,pl]=await Promise.all([LC.stats(day,id),LC.leaderboard(day,id,50,key),LC.players(day,id,key)]);
-    const top=lb.ok?lb.top:[], P=pl.ok?pl.players:[], locked=!lb.ok;
+    const top=lb.ok&&Array.isArray(lb.top)?lb.top:[], P=pl.ok&&Array.isArray(pl.players)?pl.players:[], locked=!lb.ok;
     $p("gpPlayers").textContent=st.ok?st.players:"–"; $p("gpPlays").textContent=st.ok?st.plays:"–";
     $p("gpOnB").textContent=locked?"–":top.length; $p("gpTop").textContent=top[0]?top[0].score:"–";
     const pod=[top[1],top[0],top[2]], hgt=[150,190,120], col=["#dfe6f0","#d9f7a6","#cdeefb"], num=[2,1,3];
@@ -421,7 +422,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
   }
   function renderList(){
     if(!ok())return; const L={live:"Live now",next:"Coming up",past:"Past game"};
-    $p("gpList").innerHTML=LC_GAMES.slice().reverse().map(x=>{const s=status(x),r=LC.round(x.date,x.id),i=info[x.id+x.date],link=LC.gameLink?LC.gameLink(x.id):SITE+x.file;
+    const ord={live:0,next:1,past:2};$p("gpList").innerHTML=LC_GAMES.slice().sort((a,b)=>ord[status(a)]-ord[status(b)]||(status(a)==="past"?b.date.localeCompare(a.date):a.date.localeCompare(b.date))).map(x=>{const s=status(x),r=LC.round(x.date,x.id),i=info[x.id+x.date],link=LC.gameLink?LC.gameLink(x.id):SITE+x.file;
       return `<div class="gc ${s==="live"?"live":""}"><div class="th" ${thumb(x)}>${x.thumb?"":"🎮"}</div><div class="bd"><span class="st ${s}">${L[s]}</span><h4>${e(x.title)}</h4><p>${e(x.blurb||"")}</p><div class="meta"><span>Runs <b>${fmt(r.start)} – ${fmt(r.last)}</b></span>${s==="next"?"":`<span>Players <b>${i?i.players:"…"}</b></span><span>${s==="live"?"Leading":"Winner"} <b>${i&&i.top?"@"+e(i.top):"–"}</b></span>`}</div></div>
       <div class="acts"><a class="btn sm pri" href="${e(link)}" target="_blank" rel="noopener">Play ↗</a><button class="btn sm" type="button" data-copy="${e(link)}">Copy link</button>${s==="next"?"":`<button class="btn sm" type="button" data-see="${e(x.id)}|${e(x.date)}">See scores</button>`}</div></div>`}).join("");
   }
@@ -444,7 +445,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
       try{await LCAUTH.saveGamesKey(k);key=k;info={};note();load()}catch(x){$p("gpKE").textContent="Couldn't save."}};
   }
   window.addEventListener("lc-me",async ev=>{me=ev.detail;$p("gpHub").href=SITE;if(!ready&&me.games&&window.LCAUTH){ready=true;key=await LCAUTH.gamesKey()}});
-  window.LCGAMES={open:async()=>{if(!$p("gpGame").options.length&&!fillGames())return;if(!key&&window.LCAUTH)key=await LCAUTH.gamesKey();note();load()}};
+  window.LCGAMES={sub:v=>showSub(v),open:async()=>{if(!$p("gpGame").options.length&&!fillGames())return;if(!key&&window.LCAUTH)key=await LCAUTH.gamesKey();note();load()}};
   $p("gpGame").onchange=()=>{const[id,date]=$p("gpGame").value.split("|");$p("gpDay").value=upTo(id,date);load()};
   $p("gpDay").onchange=load;$p("gpRefresh").onclick=load;
   setInterval(()=>{if(!$p("lcGamesPane").hidden&&!$p("gvDash").hidden)load()},60000);
@@ -453,13 +454,14 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
 <script>
 (function(){
   const $t=id=>document.getElementById(id); let me=null;
-  window.addEventListener("lc-me",e=>{me=e.detail;$t("tabWho").textContent="Hi, "+me.name;$t("tabUsers").hidden=!me.users;$t("tabGames").hidden=!me.games});
+  window.addEventListener("lc-me",e=>{me=e.detail;$t("tabWho").textContent="Hi, "+me.name;$t("tabUsers").hidden=!me.users;$t("tabGames").hidden=!me.games;$t("tabAll").hidden=!me.games});
   function show(t){
     if(t==="users"){window.LCAUTH&&LCAUTH.openUsers();return}
     document.querySelectorAll("#lcTabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+    const sub=t==="allgames"?"all":(t==="games"?"dash":null); if(sub){t="games";}
     document.documentElement.classList.toggle("lc-tab-games",t==="games");
     $t("lcGamesPane").hidden=t!=="games";
-    if(t==="games"&&window.LCGAMES)LCGAMES.open();
+    if(t==="games"&&window.LCGAMES){LCGAMES.open();LCGAMES.sub(sub);document.querySelectorAll("#lcTabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===(sub==="all"?"allgames":"games")))}
     window.scrollTo(0,0);
   }
   $t("lcTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)});
