@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Chef dashboard</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Little Chef content calendar: a month planner for Instagram with two posts, one story, one reel and one game a day. Each day shows its designs, colour-coded by format, and opens a window with the picture, caption, hashtags, what to make and its status from To design to Posted. Navy, light blue and lime, with a Coming up list for the week and an AI caption helper.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef9fe,#081a4d);--panel:light-dark(#ffffff,#0f2a6e);--panel2:light-dark(#f4fbff,#13317e);--line:light-dark(#cfe6f3,#24479c);--ink:light-dark(#0b2d87,#eef6ff);--soft:light-dark(#4a63a8,#b9cdf2);--navy:#0b2d87;--blue:#1144b3;--lb:#cdeefb;--lime:#d9f7a6;--lime2:#b6dd73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--lime2);outline-offset:2px}
+label{display:block;font-weight:600;font-size:13px;color:var(--soft);margin-bottom:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--blue)}.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}.btn.lime{background:var(--lime);border-color:var(--lime2);color:#0b2d87}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn.ghost{background:transparent}.btn.danger{color:#c62828;border-color:currentColor;background:transparent}
+.muted{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+html.lc-locked body>*:not(#lcGate){visibility:hidden}
+#lcGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:#0b2d87;overflow:auto}
+#lcGate::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.09) 3px,transparent 3.6px);background-size:44px 44px;pointer-events:none}
+#lcGate[hidden],#lcGate form[hidden]{display:none}
+#lcGate .gbox{position:relative;width:min(100%,400px);background:#fff;color:#0b2d87;border-radius:30px;padding:30px 26px 26px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.35);display:grid;gap:10px}
+#lcGate img{height:64px;margin:0 auto 2px}
+#lcGate h1{font-size:24px;margin:0}
+#lcGate p{margin:0 0 6px;color:#4a63a8;font-size:15px}
+#lcGate input{text-align:center;font-size:18px;background:#f4fbff;border:2px solid #cfe6f3;color:#0b2d87}
+#lcGate input.pin{font-size:26px;letter-spacing:10px}
+#lcGate button{width:100%;min-height:48px;border-radius:999px;border:0;background:#0b2d87;color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+#lcGate button:disabled{opacity:.6}
+#lcGate .gerr{min-height:20px;color:#c62828;font-size:14px}
+#lcWho{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:13px;box-shadow:0 6px 16px rgba(11,45,135,.12)}
+#lcWho button{min-height:30px;padding:0 10px;border-radius:999px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}
+#lcWho[hidden],#lcUsersBtn[hidden],#lcGames[hidden],#lcUCancel[hidden]{display:none!important}
+html.lc-view #pf .btn.pri,html.lc-view #pPosted,html.lc-view #pDel,html.lc-view [data-add],html.lc-view #aiBtn{display:none!important}
+html.lc-view #pf input,html.lc-view #pf select,html.lc-view #pf textarea{pointer-events:none;background:var(--panel2)}
+#lcUm{position:fixed;inset:0;z-index:60;background:rgba(8,26,77,.55);display:grid;place-items:center;padding:16px}
+#lcUm[hidden]{display:none}
+#lcUm .ubox{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--panel);color:var(--ink);border-radius:26px;padding:22px;border:2px solid var(--line)}
+#lcUm h2{font-size:24px;margin:0}
+#lcUm .urow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:2px solid var(--line);border-radius:16px;margin-top:8px}
+#lcUm .uav{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--lime);color:#0b2d87;flex:none}
+#lcUm .chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1.5px solid var(--line)}
+#lcUm .chip.on{background:var(--lime);border-color:var(--lime2);color:#0b2d87}
+#lcUm .uf{display:grid;gap:10px;margin-top:16px;padding:14px;border:2px dashed var(--line);border-radius:18px}
+#lcUm .ck{display:flex;gap:14px;flex-wrap:wrap}
+#lcUm .ck label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0;font-weight:600}
+#lcUm .ck input{width:auto;min-height:0}
+#lcUm .uerr{color:#c62828;font-size:14px;min-height:20px}
+#lcUm .hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+</style>
+<div id="lcGate">
+  <form class="gbox" id="lcLogin" hidden>
+    <img src="logo.webp" alt="Little Chef by Pista House">
+    <h1>Little Chef dashboard</h1>
+    <p>Sign in with your name and PIN</p>
+    <input id="lcName" autocomplete="username" placeholder="Your name" aria-label="Name" maxlength="30">
+    <input id="lcPin" class="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="PIN" placeholder="••••">
+    <button type="submit" id="lcGo">Open dashboard</button>
+    <div class="gerr" id="lcErr" role="alert" aria-live="polite"></div>
+  </form>
+  <form class="gbox" id="lcSetup" hidden>
+    <img src="logo.webp" alt="Little Chef by Pista House">
+    <h1>Welcome! First-time setup</h1>
+    <p>Create the main admin login. You'll add everyone else from inside.</p>
+    <input id="lcSName" placeholder="Your name" aria-label="Your name" maxlength="30">
+    <input id="lcSPin" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="Choose a PIN (4 to 8 digits)">
+    <input id="lcSPin2" class="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Again" aria-label="Type the PIN again">
+    <button type="submit" id="lcSGo">Create admin and open</button>
+    <div class="gerr" id="lcSErr" role="alert" aria-live="polite"></div>
+  </form>
+  <div class="gbox" id="lcWait"><img src="logo.webp" alt=""><p>Loading…</p></div>
+</div>
+<div id="lcWho" hidden><span>Signed in as <b id="lcMe"></b></span><button type="button" id="lcUsersBtn" hidden>👥 Users</button><button type="button" id="lcOut">Log out</button></div>
+<div id="lcUm" hidden><div class="ubox" role="dialog" aria-modal="true" aria-labelledby="lcUmT">
+  <div style="display:flex;align-items:center;gap:8px"><h2 id="lcUmT">Users and access</h2><button class="btn sm ghost" type="button" id="lcUmX" aria-label="Close" style="margin-left:auto">✕</button></div>
+  <p class="hint">Each person signs in with their name and their own PIN. Tick what they're allowed to do.</p>
+  <div id="lcUList"></div>
+  <form class="uf" id="lcUForm">
+    <b id="lcUFT">Add a user</b>
+    <div class="g2"><div><label for="lcUName">Name</label><input id="lcUName" maxlength="30"></div><div><label for="lcUPin">PIN (4–8 digits)</label><input id="lcUPin" inputmode="numeric" maxlength="8"></div></div>
+    <div class="ck">
+      <label><input type="checkbox" id="lcUEdit" checked> Edit the calendar</label>
+      <label><input type="checkbox" id="lcUGames" checked> Games admin</label>
+      <label><input type="checkbox" id="lcUUsers"> Manage users</label>
+    </div>
+    <div class="uerr" id="lcUErr" role="alert" aria-live="polite"></div>
+    <div class="acts"><button class="btn pri" type="submit" id="lcUSave">Add user</button><button class="btn" type="button" id="lcUCancel" hidden>Cancel</button></div>
+    <p class="hint">Without "Edit the calendar" they can see everything and copy captions but can't change anything. To change someone's PIN, remove them and add them again with the new PIN.</p>
+  </form>
+</div></div>
+<script>
+document.documentElement.classList.add("lc-locked");
+let __fsResolve; window.__fsdb = new Promise(r => __fsResolve = r); window.__fsResolve = v => __fsResolve(v);
+window.claude = { use: async n => n === "db" ? await window.__fsdb : null };
+</script>
+<script type="module">
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, onSnapshot, writeBatch, getDocs, limit, query } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const CONFIG = {
+  apiKey: "AIzaSyBLn422HG4YyJKf3EBAnTs3PdHafiiWKug",
+  authDomain: "littlechef-dashboard.firebaseapp.com",
+  projectId: "littlechef-dashboard",
+  storageBucket: "littlechef-dashboard.firebasestorage.app",
+  messagingSenderId: "257989681980",
+  appId: "1:257989681980:web:3b5c11aeeca83e17893439"
+};
+const app = initializeApp(CONFIG), auth = getAuth(app), fs = getFirestore(app);
+await setPersistence(auth, browserLocalPersistence).catch(() => {});
+const $g = id => document.getElementById(id), html = document.documentElement;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const slug = n => n.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "user";
+const email = (n, p) => `${slug(n)}.${p}@littlechef-dashboard.app`;
+const pass = (n, p) => `lc!${p}!${slug(n)}`;
+const show = id => ["lcLogin", "lcSetup", "lcWait"].forEach(x => $g(x).hidden = x !== id);
+let me = null, USERS = [], unsubUsers = null, editing = null, adapterGiven = false;
+
+/* ---------- the db adapter the calendar page already uses ---------- */
+const wrapSnap = s => ({ id: s.id, exists: s.exists(), data: () => s.data() });
+const adapter = {
+  collection: name => ({
+    onSnapshot: (cb, err) => onSnapshot(collection(fs, name), qs => cb({ docs: qs.docs.map(wrapSnap), metadata: { fromCache: qs.metadata.fromCache } }), err),
+    doc: () => { const r = doc(collection(fs, name)); return { id: r.id, set: d => setDoc(r, d) }; }
+  }),
+  doc: path => { const r = doc(fs, path); return { set: d => setDoc(r, d), update: d => updateDoc(r, d), delete: () => deleteDoc(r) }; }
+};
+
+function apply() {
+  html.classList.toggle("lc-view", !me.edit);
+  $g("lcMe").textContent = me.name; $g("lcUsersBtn").hidden = !me.users; $g("lcWho").hidden = false;
+  const g = document.querySelector('a[href*="littlechefgames.netlify.app"]');
+  if (g) { g.id = "lcGames"; g.hidden = !me.games; g.href = "https://littlechefgames.netlify.app/" + (slug(me.name) === "mohddis" ? "mohddis" : "admin"); }
+}
+async function importContent() {
+  const any = await getDocs(query(collection(fs, "posts"), limit(1)));
+  if (!any.empty) return;
+  const items = await (await fetch("content.json", { cache: "no-cache" })).json();
+  for (let i = 0; i < items.length; i += 400) {
+    const b = writeBatch(fs);
+    items.slice(i, i + 400).forEach(({ id, ...d }) => b.set(doc(fs, "posts", id), d));
+    await b.commit();
+  }
+}
+async function enter(user) {
+  const s = await getDoc(doc(fs, "users", user.uid)).catch(() => null);
+  if (!s || !s.exists()) { await signOut(auth); show("lcLogin"); $g("lcErr").textContent = "This login has been removed. Ask the admin."; return; }
+  me = { uid: user.uid, ...s.data() };
+  if (me.edit) await importContent().catch(e => console.error(e));
+  html.classList.remove("lc-locked"); $g("lcGate").hidden = true; apply();
+  if (!adapterGiven) { adapterGiven = true; window.__fsResolve(adapter); }
+  if (unsubUsers) unsubUsers();
+  unsubUsers = onSnapshot(collection(fs, "users"), qs => {
+    USERS = qs.docs.map(d => ({ uid: d.id, ...d.data() }));
+    const mine = USERS.find(u => u.uid === me.uid);
+    if (!mine) { signOut(auth); return; }
+    me = { uid: me.uid, ...mine }; apply(); if (!$g("lcUm").hidden) renderUsers();
+  }, () => {});
+}
+onAuthStateChanged(auth, async user => {
+  if (user) return enter(user);
+  me = null; if (unsubUsers) { unsubUsers(); unsubUsers = null; }
+  if (adapterGiven) { location.reload(); return; }
+  html.classList.add("lc-locked"); $g("lcGate").hidden = false; $g("lcWho").hidden = true;
+  let setupDone = true;
+  try { setupDone = (await getDoc(doc(fs, "meta", "setup"))).exists(); } catch (e) {}
+  show(setupDone ? "lcLogin" : "lcSetup"); setTimeout(() => (setupDone ? $g("lcName") : $g("lcSName")).focus(), 50);
+});
+$g("lcLogin").onsubmit = async e => {
+  e.preventDefault(); const n = $g("lcName").value.trim(), p = $g("lcPin").value.trim(), err = $g("lcErr");
+  if (!n) { err.textContent = "Enter your name."; return; }
+  if (!/^\d{4,8}$/.test(p)) { err.textContent = "Enter your 4–8 digit PIN."; return; }
+  $g("lcGo").disabled = true; err.textContent = "";
+  try { await signInWithEmailAndPassword(auth, email(n, p), pass(n, p)); }
+  catch (x) { err.textContent = x.code === "auth/too-many-requests" ? "Too many tries. Wait a minute and try again." : "That name and PIN don't match. Try again."; $g("lcPin").select(); }
+  $g("lcGo").disabled = false;
+};
+$g("lcSetup").onsubmit = async e => {
+  e.preventDefault(); const n = $g("lcSName").value.trim(), p = $g("lcSPin").value.trim(), err = $g("lcSErr");
+  if (!n) { err.textContent = "Enter your name."; return; }
+  if (!/^\d{4,8}$/.test(p)) { err.textContent = "The PIN must be 4 to 8 digits."; return; }
+  if (p !== $g("lcSPin2").value.trim()) { err.textContent = "The two PINs don't match."; return; }
+  $g("lcSGo").disabled = true; err.textContent = "Setting up…";
+  try {
+    const c = await createUserWithEmailAndPassword(auth, email(n, p), pass(n, p));
+    const b = writeBatch(fs);
+    b.set(doc(fs, "users", c.user.uid), { name: n, edit: true, games: true, users: true, createdAt: new Date().toISOString() });
+    b.set(doc(fs, "meta", "setup"), { admin: c.user.uid, at: new Date().toISOString() });
+    await b.commit(); await enter(c.user);
+  } catch (x) { console.error(x); err.textContent = "Couldn't finish setup. Refresh and try again."; }
+  $g("lcSGo").disabled = false;
+};
+$g("lcOut").onclick = () => signOut(auth);
+
+/* ---------- users screen ---------- */
+const chip = (on, t) => `<span class="chip${on ? " on" : ""}">${on ? "✓" : "✕"} ${t}</span>`;
+function renderUsers() {
+  const L = USERS.slice().sort((a, b) => a.name.localeCompare(b.name));
+  $g("lcUList").innerHTML = L.map(u => `<div class="urow"><span class="uav">${esc((u.name || "?")[0])}</span><b style="min-width:90px">${esc(u.name)}</b>${chip(u.edit, "Edit calendar")}${chip(u.games, "Games admin")}${chip(u.users, "Manage users")}<span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" type="button" data-ued="${esc(u.uid)}">Edit</button>${u.uid === me.uid ? "" : `<button class="btn sm danger" type="button" data-udel="${esc(u.uid)}">Remove</button>`}</span></div>`).join("");
+}
+function resetForm() { editing = null; $g("lcUFT").textContent = "Add a user"; $g("lcUSave").textContent = "Add user"; $g("lcUCancel").hidden = true; $g("lcUName").value = ""; $g("lcUName").disabled = false; $g("lcUPin").value = ""; $g("lcUPin").disabled = false; $g("lcUEdit").checked = true; $g("lcUGames").checked = true; $g("lcUUsers").checked = false; $g("lcUErr").textContent = ""; }
+$g("lcUsersBtn").onclick = () => { resetForm(); renderUsers(); $g("lcUm").hidden = false; };
+$g("lcUmX").onclick = () => { $g("lcUm").hidden = true; };
+$g("lcUm").addEventListener("click", e => { if (e.target.id === "lcUm") $g("lcUm").hidden = true; });
+$g("lcUCancel").onclick = resetForm;
+["lcUName", "lcUPin"].forEach(i => $g(i).addEventListener("input", () => { $g("lcUErr").textContent = ""; }));
+$g("lcUList").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-ued]"), del = e.target.closest("[data-udel]");
+  if (ed) { const u = USERS.find(x => x.uid === ed.dataset.ued); if (!u) return; editing = u; $g("lcUFT").textContent = "Edit " + u.name; $g("lcUSave").textContent = "Save changes"; $g("lcUCancel").hidden = false; $g("lcUName").value = u.name; $g("lcUName").disabled = true; $g("lcUPin").value = ""; $g("lcUPin").disabled = true; $g("lcUEdit").checked = !!u.edit; $g("lcUGames").checked = !!u.games; $g("lcUUsers").checked = !!u.users; }
+  if (del) { if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "Tap again to remove"; return; } try { await deleteDoc(doc(fs, "users", del.dataset.udel)); } catch (x) { $g("lcUErr").textContent = "Couldn't remove. You need Manage users access."; } }
+});
+$g("lcUForm").onsubmit = async e => {
+  e.preventDefault(); const err = $g("lcUErr");
+  const perms = { edit: $g("lcUEdit").checked, games: $g("lcUGames").checked, users: $g("lcUUsers").checked };
+  if (editing) {
+    if (editing.uid === me.uid && !perms.users) { err.textContent = "You can't take away your own Manage users access."; return; }
+    try { await updateDoc(doc(fs, "users", editing.uid), { ...perms, updatedAt: new Date().toISOString() }); resetForm(); } catch (x) { err.textContent = "Couldn't save. You need Manage users access."; }
+    return;
+  }
+  const n = $g("lcUName").value.trim(), p = $g("lcUPin").value.trim();
+  if (!n) { err.textContent = "Enter a name first."; return; }
+  if (!/^\d{4,8}$/.test(p)) { err.textContent = "The PIN must be 4 to 8 digits."; return; }
+  if (USERS.some(u => slug(u.name) === slug(n))) { err.textContent = "Someone already has that name. Remove them first, or add a surname."; return; }
+  $g("lcUSave").disabled = true; err.textContent = "Adding…";
+  let tmp = null;
+  try {
+    tmp = initializeApp(CONFIG, "add-" + Date.now());
+    const c = await createUserWithEmailAndPassword(getAuth(tmp), email(n, p), pass(n, p));
+    await setDoc(doc(fs, "users", c.user.uid), { name: n, ...perms, createdAt: new Date().toISOString() });
+    resetForm();
+  } catch (x) { console.error(x); err.textContent = x.code === "auth/email-already-in-use" ? "That name and PIN were used before. Pick a different PIN." : "Couldn't add. Check the name and PIN and try again."; }
+  finally { if (tmp) deleteApp(tmp).catch(() => {}); $g("lcUSave").disabled = false; }
+};
+</script>
+
+<style>
+.top{background:var(--navy);color:#fff;padding:14px clamp(14px,3vw,32px) 0}
+.tin{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tin img{height:54px;width:auto;background:#fff;border-radius:16px;padding:4px 8px}
+.tin h1{font-size:clamp(26px,4vw,40px);font-weight:700}
+.tin h1 span{font:400 .62em Pacifico,cursive;color:var(--lime);display:block;margin-top:2px}
+.kp{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.kp div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:8px 14px;min-width:92px}
+.kp b{display:block;font-size:24px;line-height:1.1}.kp small{font-size:13px;color:#cdeefb}
+.rule{max-width:1280px;margin:12px auto 0;display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px}
+.rule{align-items:center}
+.rule span{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-size:14px}
+.rule i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+</style>
+<header class="top">
+  <div class="tin">
+    <img src="logo.webp" alt="Little Chef by Pista House">
+    <h1>Content calendar<span>2 posts · 1 story · 1 reel · 1 game, every day</span></h1>
+    <div class="kp"><div><b id="kToday">–</b><small>today</small></div><div><b id="kWeek">–</b><small>ready this week</small></div><div><b id="kPosted">–</b><small>posted</small></div></div>
+  </div>
+  <div class="rule"><span><i style="background:#10b981"></i>10:00 Story</span><span><i style="background:var(--lime2)"></i>12:30 Post</span><span><i style="background:#f1c94b"></i>16:00 Game</span><span><i style="background:#7aa2ff"></i>18:30 Reel</span><span><i style="background:var(--lime2)"></i>20:30 Post</span><a class="btn lime sm" href="https://littlechefgames.netlify.app/admin.html" target="_blank" rel="noopener">Game admin panel ↗</a><a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Instagram ↗</a></div>
+</header>
+
+<style>
+main{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:16px}
+.ctool{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ctool h2{font-size:24px;min-width:170px;text-align:center}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.flt button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;font-weight:600;color:var(--soft);text-align:center;padding:2px 0}
+.day{background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;padding:6px;min-height:150px;display:flex;flex-direction:column;gap:4px;cursor:pointer}
+.day:hover{border-color:var(--blue)}.day.out{opacity:.45}.day.td{border:2.5px solid var(--lime2);box-shadow:0 0 0 3px light-dark(#ecfbd3,#2c4a12)}
+.dn{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.dn em{font-style:normal;font-size:11px;font-weight:600;color:var(--soft);text-align:right;line-height:1.1;max-width:75%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dthumb{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;display:block}
+.chipp{display:flex;align-items:center;gap:5px;border:0;border-radius:8px;padding:3px 6px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;width:100%;line-height:1.2}
+.chipp b{flex:none;width:7px;height:7px;border-radius:50%}
+.chipp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f-Post{background:#e9fbcc;color:#22420a}.f-Carousel{background:#d9f7a6;color:#22420a}.f-Story{background:#d5f7ec;color:#0b4a3a}.f-Reel{background:#dbe6ff;color:#0b2d87}.f-Game{background:#fff1c2;color:#5b4300}
+.next h2{font-size:22px}.list{display:grid;gap:8px;margin-top:10px}
+.li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:var(--panel2);border:1.5px solid var(--line);cursor:pointer;text-align:left;width:100%}
+.li:hover{border-color:var(--blue)}
+.lthumb{width:46px;height:56px;border-radius:9px;object-fit:cover;flex:none;background:var(--lb)}
+.lph{width:46px;height:56px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700}
+.li .t{font-weight:600;line-height:1.2}.li .d{font-size:13px;color:var(--soft)}
+.li .r{margin-left:auto;flex:none}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.day.sel{border:2.5px solid var(--blue);box-shadow:0 0 0 3px light-dark(#dbe6ff,#24479c)}
+.dayp{margin-top:16px;padding-top:14px;border-top:2px solid var(--line);scroll-margin-top:12px}
+.dayp .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dayp h2{font-size:24px}.dayp .hd .btn{margin-left:auto}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.dgrid .lthumb,.dgrid .lph{width:72px;height:90px}
+.dh{font-size:13px;font-weight:700;color:var(--soft);margin:8px 0 -2px}
+@media(max-width:1020px){main{grid-template-columns:1fr}}
+@media(max-width:700px){.cal{gap:3px}.day{min-height:84px;padding:4px;border-radius:10px}.dthumb{display:none}.chipp span{display:none}.chipp{padding:4px;justify-content:center}.chipp b{width:9px;height:9px}.dn em{display:none}.dow{font-size:11px}.ctool h2{min-width:0;font-size:20px}}
+</style>
+<main>
+  <section class="card" aria-label="Month calendar">
+    <div class="ctool">
+      <button class="btn sm" id="mPrev" aria-label="Previous month">‹</button>
+      <h2 id="mLabel"></h2>
+      <button class="btn sm" id="mNext" aria-label="Next month">›</button>
+      <button class="btn sm ghost" id="mToday">Today</button>
+      <div class="flt" id="flt" role="group" aria-label="Show">
+        <button class="btn sm" data-f="all" aria-pressed="true">All</button>
+        <button class="btn sm" data-f="Post" aria-pressed="false">Posts</button><button class="btn sm" data-f="Carousel" aria-pressed="false">Carousels</button>
+        <button class="btn sm" data-f="Story" aria-pressed="false">Stories</button>
+        <button class="btn sm" data-f="Reel" aria-pressed="false">Reels</button><button class="btn sm" data-f="Game" aria-pressed="false">Games</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"><p class="muted" id="loading" style="grid-column:1/-1">Loading the calendar…</p></div>
+    <p class="muted" style="font-size:13px;margin:10px 2px 0">Tap a date to see everything to post that day, below.</p>
+    <div class="dayp" id="dayp" aria-live="polite"></div>
+  </section>
+  <aside class="card next" aria-label="Coming up">
+    <h2>Coming up</h2>
+    <p class="muted" style="font-size:14px;margin:4px 0 0">Today and the next 6 days, in posting order.</p>
+    <div class="list" id="next7"></div>
+  </aside>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(5,16,50,.55);display:grid;place-items:center;padding:14px;z-index:20}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border-radius:26px;width:min(980px,100%);max-height:calc(100vh - 28px);overflow:auto;padding:18px;border:2px solid var(--line)}
+.pwrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;margin-top:12px}
+.pprev{display:grid;gap:8px;align-content:start}
+.pprev img,.pprev video{width:100%;border-radius:18px;display:block;background:var(--lb)}
+.none{border:2px dashed var(--line);border-radius:18px;padding:18px;color:var(--soft);font-size:15px;display:grid;gap:8px;place-items:center;text-align:center;min-height:260px}
+.none img{width:90px;background:none}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.strip a{flex:0 0 88%;scroll-snap-align:start}.strip img{width:100%;border-radius:16px;display:block}
+.make{background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
+.make b{display:block;font-size:13px;color:var(--soft)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.aiw{font-size:13px;color:var(--soft);min-height:18px}
+@media(max-width:760px){.pwrap{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;z-index:30}
+.toast[hidden]{display:none}
+</style>
+<div class="modal" id="pm" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="pmT">
+    <div style="display:flex;align-items:center;gap:8px"><h2 id="pmT" style="font-size:24px">Item</h2><button class="btn sm ghost" id="pmX" aria-label="Close" style="margin-left:auto">✕</button></div>
+    <div class="pwrap">
+      <div class="pprev"><div id="pprev"></div><div class="make"><b>What to make</b><span id="pmake"></span></div></div>
+      <form id="pf" style="display:grid;gap:10px">
+        <div class="g3"><div><label for="p_date">Date</label><input id="p_date" type="date" required></div><div><label for="p_time">Time</label><input id="p_time" type="time"></div><div><label for="p_format">Format</label><select id="p_format"><option>Post</option><option>Carousel</option><option>Story</option><option>Reel</option><option>Game</option></select></div></div>
+        <div><label for="p_title">Title</label><input id="p_title" required></div>
+        <div class="g2"><div><label for="p_pillar">Theme</label><select id="p_pillar"></select></div><div><label for="p_status">Status</label><select id="p_status"></select></div></div>
+        <div><label for="p_caption">Caption</label><textarea id="p_caption"></textarea></div>
+        <div><label for="p_tags">Hashtags</label><textarea id="p_tags" style="min-height:60px"></textarea></div>
+        <div class="acts"><button class="btn lime" type="button" id="aiBtn" hidden>✨ Write a caption</button><span class="aiw" id="aiw"></span></div>
+        <div><label for="p_make">What to make</label><textarea id="p_make" style="min-height:70px"></textarea></div>
+        <div class="g2"><div><label for="p_who">Who makes it</label><select id="p_who"><option>Claude</option><option>Your footage</option></select></div><div><label for="p_link">Instagram link (after posting)</label><input id="p_link" type="url" placeholder="https://www.instagram.com/p/…"></div></div>
+        <div class="acts"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="pCopy">Copy caption + hashtags</button><button class="btn" type="button" id="pPosted">Mark posted</button><button class="btn danger" type="button" id="pDel" style="margin-left:auto">Delete</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<div class="modal" id="cm" hidden><div class="mbox" role="alertdialog" aria-modal="true" aria-labelledby="cmT" style="width:min(420px,100%)"><h2 id="cmT" style="font-size:22px">Delete this item?</h2><p class="muted" id="cmB"></p><div class="acts"><button class="btn danger" id="cmY">Delete</button><button class="btn" id="cmN">Cancel</button></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = () => ymd(new Date());
+const addDays = (k, n) => { const [y,m,d] = k.split("-").map(Number); return ymd(new Date(y, m-1, d+n)); };
+const fmtDate = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short"}); };
+const t12 = t => { if (!t) return ""; let [h,m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${String(m).padStart(2,"0")} ${ap}`; };
+const STAT = [
+  {k:"To design", c:"#e6edf7", t:"#3b4f7d"}, {k:"Needs footage", c:"#fff1c2", t:"#6b4e00"},
+  {k:"Designed", c:"#cdeefb", t:"#0b2d87"}, {k:"Approved", c:"#d9f7a6", t:"#22420a"}, {k:"Posted", c:"#0b2d87", t:"#ffffff"}];
+const SM = Object.fromEntries(STAT.map(s => [s.k, s]));
+const DOT = {Post:"#7fb52e", Story:"#10b981", Reel:"#4f7dff"};
+const PILLARS = ["Reel","Carousel","Photo post","Occasion","Story","Game","Fun & polls","For schools","Fun fact","Bake at home","Meet the chefs","Factory visits","Meal box","School workshops","Kitchen safety","Parents' corner","Behind the scenes"];
+let sel = today(), db = null, posts = [], calM = today().slice(0,7), filt = "all", edit = null, sample = null, canWrite = true;
+
+const toast = m => { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 2200); };
+const pill = s => { const x = SM[s] || SM["To design"]; return `<span class="pill" style="background:${x.c};color:${x.t}">${esc(x.k)}</span>`; };
+const shown = p => filt === "all" || p.format === filt;
+const slidesOf = p => (p && Array.isArray(p.slides)) ? p.slides : [];
+const sortT = (a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || ""));
+if (posts.length === 0 && calM < "2026-12") calM = "2026-12";
+
+function render() {
+  const [y, m] = calM.split("-").map(Number), first = new Date(y, m-1, 1);
+  $("mLabel").textContent = first.toLocaleDateString("en-IN", {month:"long", year:"numeric"});
+  const start = new Date(y, m-1, 1 - ((first.getDay() + 6) % 7));
+  const by = {}; posts.filter(shown).forEach(p => (by[p.date] = by[p.date] || []).push(p));
+  Object.values(by).forEach(a => a.sort(sortT));
+  let h = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = ymd(d), L = by[k] || [];
+    if (i === 35 && d.getMonth() !== m-1) break;
+    const th = L.find(p => p.image), theme = (L[0] && L[0].theme) || "";
+    h += `<div class="day${d.getMonth() !== m-1 ? " out" : ""}${k === today() ? " td" : ""}${k === sel ? " sel" : ""}" data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmtDate(k))}, ${L.length} items"><div class="dn"><span>${d.getDate()}</span><em title="${esc(theme)}">${esc(theme)}</em></div>${th ? `<img class="dthumb" src="${esc(th.image)}" alt="" loading="lazy">` : ""}${L.map(p => `<button type="button" class="chipp f-${esc(p.format)}" data-pid="${esc(p.id)}" title="${esc(t12(p.time))} · ${esc(p.format)} · ${esc(p.title)} · ${esc(p.status)}"><b style="background:${(SM[p.status]||SM["To design"]).k === "Posted" ? "#0b2d87" : (p.status === "Approved" ? "#7fb52e" : p.status === "Designed" ? "#4f7dff" : p.status === "Needs footage" ? "#e0a800" : "#b5c2dc")}"></b><span>${esc(p.title)}</span></button>`).join("")}</div>`;
+  }
+  $("cal").innerHTML = h;
+  renderDay();
+  const t = today(), end = addDays(t, 6), soon = posts.filter(p => p.date >= t && p.date <= end && shown(p)).sort(sortT);
+  let last = "";
+  $("next7").innerHTML = soon.length ? soon.map(p => { const hd = p.date !== last ? `<div class="dh">${p.date === t ? "Today" : esc(fmtDate(p.date))}</div>` : ""; last = p.date;
+    return hd + `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><div class="t">${esc(p.title)}</div><div class="d">${esc(t12(p.time))} · ${esc(p.format)}</div></div><div class="r">${pill(p.status)}</div></button>`; }).join("") : `<p class="muted">Nothing planned for the next 7 days.</p>`;
+  const tw = posts.filter(p => p.date >= t && p.date <= end);
+  $("kToday").textContent = posts.filter(p => p.date === t).length;
+  $("kWeek").textContent = `${tw.filter(p => ["Designed","Approved","Posted"].includes(p.status)).length}/${tw.length}`;
+  $("kPosted").textContent = posts.filter(p => p.status === "Posted").length;
+}
+
+function renderDay() {
+  const L = posts.filter(p => p.date === sel).sort(sortT), left = L.filter(p => p.status !== "Posted").length;
+  const title = sel === today() ? "To post today" : (sel < today() ? "Planned for " : "To post on ") + fmtDate(sel);
+  const names = {Post:["post","posts"], Carousel:["carousel","carousels"], Story:["story","stories"], Reel:["reel","reels"], Game:["game","games"]};
+  const sum = Object.keys(names).map(f => { const n = L.filter(p => p.format === f).length; return n ? `${n} ${names[f][n === 1 ? 0 : 1]}` : ""; }).filter(Boolean).join(" · ");
+  $("dayp").innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-add="${esc(sel)}">+ Add to this day</button></div>` +
+    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="dgrid">${L.map(p => `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><span class="pill f-${esc(p.format)}">${esc(p.format)}</span><div class="t" style="margin-top:4px">${esc(p.title)}</div><div class="d">${esc(t12(p.time))}</div><div style="margin-top:4px">${pill(p.status)}</div></div></button>`).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
+}
+function pick(k) { sel = k; render(); $("dayp").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"nearest"}); }
+
+function prev(p) {
+  const img = p && p.image, vid = p && p.video;
+  const sl = slidesOf(p);
+  if (!vid && sl.length > 1) { $("pprev").innerHTML = `<div class="strip">${sl.map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Slide ${i+1}" loading="lazy"></a>`).join("")}</div><p class="muted" style="font-size:13px;margin:0">${sl.length} slides · swipe, tap one to open full size</p>`; $("pmake").textContent = (p && p.make) || ""; return; }
+  $("pprev").innerHTML = vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"${img ? ` poster="${esc(img)}"` : ""}></video>` : img ? `<img src="${esc(img)}" alt="The design">` : `<div class="none"><img src="cookie.webp" alt="">No design yet.<br>It shows here once it's made.</div>`;
+  const links = [];
+  if (img) links.push(`<a class="btn sm" href="${esc(img)}" target="_blank" rel="noopener">Open full size ↗</a>`);
+  if (vid) links.push(`<a class="btn sm" href="${esc(vid)}" target="_blank" rel="noopener">Open the reel ↗</a>`);
+  if (p && /^https:\/\//.test(p.link || "")) links.push(`<a class="btn sm" href="${esc(p.link)}" target="_blank" rel="noopener">View on Instagram ↗</a>`);
+  if (p && slidesOf(p).length > 1) links.unshift(`<span class="muted" style="font-size:13px">${p.slides.length} slides:</span>` + p.slides.map((s, i) => `<a class="btn sm" href="${esc(s)}" target="_blank" rel="noopener">${i+1}</a>`).join(""));
+  if (links.length) $("pprev").innerHTML += `<div class="acts">${links.join("")}</div>`;
+  $("pmake").textContent = (p && p.make) || "";
+}
+function open(id, date) {
+  edit = id; const p = id ? posts.find(x => x.id === id) : null;
+  $("pmT").textContent = p ? `${fmtDate(p.date)} · ${t12(p.time)} · ${p.format}` : "New item";
+  $("p_pillar").innerHTML = PILLARS.map(x => `<option>${esc(x)}</option>`).join("");
+  $("p_status").innerHTML = STAT.map(s => `<option>${esc(s.k)}</option>`).join("");
+  $("p_date").value = p ? p.date : (date || today()); $("p_time").value = p ? (p.time || "12:30") : "12:30";
+  $("p_format").value = p ? p.format : "Post"; $("p_title").value = p ? p.title : ""; $("p_pillar").value = p ? (p.pillar || "Occasion") : "Occasion";
+  $("p_status").value = p ? (p.status || "To design") : "To design"; $("p_caption").value = p ? (p.caption || "") : ""; $("p_tags").value = p ? (p.hashtags || "") : "#LittleChef #LittleChefByPistaHouse #PistaHouse #HyderabadKids";
+  $("p_make").value = p ? (p.make || "") : ""; $("p_who").value = p ? (p.who || "Claude") : "Claude"; $("p_link").value = p ? (p.link || "") : "";
+  $("pDel").hidden = !p; $("pPosted").hidden = !p || p.status === "Posted"; $("aiw").textContent = "";
+  prev(p); $("pm").hidden = false; $("pmX").focus();
+}
+const close = () => { $("pm").hidden = true; edit = null; };
+$("pmX").onclick = close;
+$("pm").addEventListener("click", e => { if (e.target.id === "pm") close(); });
+addEventListener("keydown", e => { if (e.key === "Escape") { if (!$("cm").hidden) $("cm").hidden = true; else if (!$("pm").hidden) close(); } });
+
+const fail = e => { console.error(e); toast(canWrite ? "Couldn't save. Try again." : "You can view this calendar but not change it."); };
+$("pf").onsubmit = async e => { e.preventDefault(); if (!db) return toast("Still connecting, try again in a moment.");
+  const d = {date:$("p_date").value, time:$("p_time").value, format:$("p_format").value, title:$("p_title").value.trim(), pillar:$("p_pillar").value, status:$("p_status").value,
+    caption:$("p_caption").value, hashtags:$("p_tags").value, make:$("p_make").value, who:$("p_who").value, link:$("p_link").value.trim(), updatedAt:new Date().toISOString()};
+  if (!d.date || !d.title) return;
+  try { if (edit) await db.doc("posts/" + edit).update(d); else await db.collection("posts").doc().set({...d, image:"", video:"", createdAt:d.updatedAt}); toast("Saved"); close(); } catch (err) { fail(err); } };
+$("pPosted").onclick = async () => { if (!edit || !db) return; try { await db.doc("posts/" + edit).update({status:"Posted", updatedAt:new Date().toISOString()}); toast("Marked as posted 🎉"); close(); } catch (err) { fail(err); } };
+$("pCopy").onclick = async () => { const txt = [$("p_caption").value.trim(), $("p_tags").value.trim()].filter(Boolean).join("\n\n");
+  try { await navigator.clipboard.writeText(txt); toast("Caption copied"); } catch (err) { $("p_caption").select(); toast("Select the caption and copy it"); } };
+$("pDel").onclick = () => { const p = posts.find(x => x.id === edit); $("cmB").textContent = `"${p ? p.title : ""}" will be removed from the calendar.`; $("cm").hidden = false; $("cmN").focus(); };
+$("cmN").onclick = () => $("cm").hidden = true;
+$("cmY").onclick = async () => { $("cm").hidden = true; if (!edit || !db) return; try { await db.doc("posts/" + edit).delete(); toast("Deleted"); close(); } catch (err) { fail(err); } };
+
+$("aiBtn").onclick = async () => {
+  if (!sample) return; const b = $("aiBtn"); b.disabled = true; $("aiw").textContent = "Writing…";
+  const brief = `You write Instagram captions for Little Chef by Pista House, a kids' baking brand in Hyderabad (school factory visits at the Pista House factory, kids' baking fun, free web games at littlechefgames.netlify.app, bookings 9133308091).
+Write ONE short, warm caption (1 to 2 sentences, at most 2 emojis, simple words parents and kids like) and 6 to 9 relevant hashtags. Always include #LittleChef #LittleChefByPistaHouse #PistaHouse. Never mention prizes or winning. Never invent reviews, numbers or claims.
+Format: ${$("p_format").value}. Date: ${$("p_date").value}. Theme: ${$("p_pillar").value}. Title: ${$("p_title").value}. What the design shows: ${$("p_make").value}. Current caption (improve it if useful): ${$("p_caption").value}`;
+  try { const r = await sample.json(brief + `\nReply as JSON: {"caption": string, "hashtags": string}`, {modelTier:"default"});
+    if (r && r.caption) { $("p_caption").value = String(r.caption); if (r.hashtags) $("p_tags").value = String(r.hashtags); $("aiw").textContent = "Done. Check it, then press Save."; } else $("aiw").textContent = "No caption came back. Try again.";
+  } catch (err) { $("aiw").textContent = err && err.code === "rate_limited" ? "Too many tries. Wait a minute." : err && err.code === "not_granted" ? "The caption helper isn't allowed here." : "Couldn't write a caption right now."; if (err && err.code === "not_granted") b.hidden = true; }
+  b.disabled = false; };
+
+$("mPrev").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m-2, 1)).slice(0,7); render(); };
+$("mNext").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m, 1)).slice(0,7); render(); };
+$("mToday").onclick = () => { calM = today().slice(0,7); pick(today()); };
+$("flt").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; filt = b.dataset.f; document.querySelectorAll("#flt button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
+document.querySelector("main").addEventListener("click", e => { const a = e.target.closest("[data-add]"); if (a) { open(null, a.dataset.add); return; } const d = e.target.closest("[data-day]"), c = e.target.closest("[data-pid]"); if (c && !(d && matchMedia("(max-width:700px)").matches)) { open(c.dataset.pid); return; } if (d) pick(d.dataset.day); });
+$("cal").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-day]")) { e.preventDefault(); e.target.click(); } });
+
+render();
+const timer = setTimeout(() => { if (!posts.length) $("next7").innerHTML = `<p class="muted">Still loading… if this stays, reopen the page.</p>`; }, 10000);
+(async () => {
+  try { const c = window.claude; db = c && await c.use("db"); } catch (e) { db = null; }
+  if (!db) { clearTimeout(timer); $("next7").innerHTML = `<p class="muted">Sign in to see the calendar.</p>`; return; }
+  db.collection("posts").onSnapshot(snap => { clearTimeout(timer); posts = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()})); render();
+    if (edit && !$("pm").hidden) { const p = posts.find(x => x.id === edit); if (p) prev(p); } }, err => { clearTimeout(timer); console.error(err); $("next7").innerHTML = `<p class="muted">Couldn't load the calendar.</p>`; });
+  try { sample = await window.claude.use("sample"); if (sample) $("aiBtn").hidden = false; } catch (e) { sample = null; }
+})();
+}
+</script>
+</body>
+</html>
