@@ -1036,7 +1036,9 @@ async function igGo() { const p = igP; if (!p) return; const txt = igText(p);
   }
   // computer: download the files, open Instagram
   let dl = 0;
-  for (const fl of fs) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(fl); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); dl++; } catch (e) {} }
+  let dc = null; try { dc = window.claude && await window.claude.use("downloads"); } catch (e) { dc = null; }
+  for (const fl of fs) { try { if (dc) { await dc.save({filename: fl.name, data: fl}); dl++; continue; } } catch (e) { if (e && /declin|cancel|abort/i.test(String(e.code || e.message || e))) continue; }
+    try { const a = document.createElement("a"); a.href = URL.createObjectURL(fl); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); dl++; } catch (e) {} }
   if (!fs.length) igUrls(p).forEach(u => igOpen(u));
   igOpen("https://www.instagram.com/");
   igHelp(p, dl ? "downloaded" : "opened", what);
