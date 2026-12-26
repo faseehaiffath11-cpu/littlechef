@@ -566,6 +566,29 @@ main{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;displ
 .strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.strip a{flex:0 0 88%;scroll-snap-align:start}.strip img{width:100%;border-radius:16px;display:block}
 .make{background:var(--panel2);border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
 .make b{display:block;font-size:13px;color:var(--soft)}
+.glink{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#d9f7a6;border:2px solid #b6dd73;border-radius:16px;padding:10px 12px;margin:8px 0;font-size:14px;color:#0b2d87}
+.glink b{font-weight:800}.glink a.u{color:#0b2d87;font-weight:700;word-break:break-all}
+.gtag{color:#0b2d87;font-weight:700;font-size:12px;margin-top:3px}
+#ckBtn{position:fixed;right:18px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#0b2d87;color:#fff;border:3px solid #d9f7a6;border-radius:999px;padding:6px 16px 6px 6px;font:700 15px/1 inherit;cursor:pointer;box-shadow:0 10px 28px rgba(11,45,135,.35)}
+#ckBtn img{width:46px;height:46px;border-radius:50%;background:#cdeefb;object-fit:contain}
+#ckBtn[hidden],#ckP[hidden],#ckS[hidden]{display:none!important}
+#ckP{position:fixed;right:18px;bottom:18px;z-index:901;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));background:#fff;border:2px solid #cdeefb;border-radius:24px;box-shadow:0 18px 48px rgba(11,45,135,.3);display:flex;flex-direction:column;overflow:hidden}
+#ckP .ckh{display:flex;align-items:center;gap:10px;background:#0b2d87;color:#fff;padding:10px 12px}
+#ckP .ckh img{width:44px;height:44px;border-radius:50%;background:#cdeefb;object-fit:contain}
+#ckP .ckh b{display:block;font-size:16px}#ckP .ckh span{font-size:12px;opacity:.85}
+#ckP .ckh button{margin-left:auto;background:#fff;color:#0b2d87;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
+#ckM{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3fbff}
+.ckm{max-width:88%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.ckm.u{align-self:flex-end;background:#0b2d87;color:#fff;border-bottom-right-radius:4px}
+.ckm.a{align-self:flex-start;background:#fff;color:#0b2d87;border:1.5px solid #cdeefb;border-bottom-left-radius:4px}
+.ckm.a .cc{display:block;margin-top:6px;background:none;border:1.5px solid #cdeefb;border-radius:999px;padding:3px 10px;font-size:12px;color:#0b2d87;cursor:pointer}
+#ckS{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
+#ckS button{background:#d9f7a6;border:0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;color:#0b2d87;cursor:pointer}
+#ckF{display:flex;gap:8px;padding:10px 12px 12px}
+#ckF textarea{flex:1;resize:none;height:46px;min-height:0;border:2px solid #cdeefb;border-radius:14px;padding:10px;font:inherit;font-size:14px}
+#ckF button{background:#0b2d87;color:#fff;border:0;border-radius:14px;padding:0 16px;font-weight:700;cursor:pointer}
+@media (max-width:600px){#ckP{right:12px;bottom:12px}#ckBtn span{display:none}#ckBtn{padding:6px}}
+
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .aiw{font-size:13px;color:var(--soft);min-height:18px}
@@ -650,20 +673,21 @@ function renderDay() {
   const names = {Post:["post","posts"], Carousel:["carousel","carousels"], Story:["story","stories"], Reel:["reel","reels"], Game:["game","games"]};
   const sum = Object.keys(names).map(f => { const n = L.filter(p => p.format === f).length; return n ? `${n} ${names[f][n === 1 ? 0 : 1]}` : ""; }).filter(Boolean).join(" · ");
   $("dayp").innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-add="${esc(sel)}">+ Add to this day</button></div>` +
-    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="dgrid">${L.map(p => `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><span class="pill f-${esc(p.format)}">${esc(p.format)}</span><div class="t" style="margin-top:4px">${esc(p.title)}</div><div class="d">${esc(t12(p.time))}</div><div style="margin-top:4px">${pill(p.status)}</div></div></button>`).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
+    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="dgrid">${L.map(p => `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><span class="pill f-${esc(p.format)}">${esc(p.format)}</span><div class="t" style="margin-top:4px">${esc(p.title)}</div><div class="d">${esc(t12(p.time))}</div>${gameFor(p) ? `<div class="gtag">🎮 ${esc(gameFor(p).short)}</div>` : ""}<div style="margin-top:4px">${pill(p.status)}</div></div></button>`).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
 }
 function pick(k) { sel = k; render(); $("dayp").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"nearest"}); }
 
 function prev(p) {
   const img = p && p.image, vid = p && p.video;
   const sl = slidesOf(p);
-  if (!vid && sl.length > 1) { $("pprev").innerHTML = `<div class="strip">${sl.map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Slide ${i+1}" loading="lazy"></a>`).join("")}</div><p class="muted" style="font-size:13px;margin:0">${sl.length} slides · swipe, tap one to open full size</p>`; $("pmake").textContent = (p && p.make) || ""; return; }
+  if (!vid && sl.length > 1) { $("pprev").innerHTML = `<div class="strip">${sl.map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Slide ${i+1}" loading="lazy"></a>`).join("")}</div><p class="muted" style="font-size:13px;margin:0">${sl.length} slides · swipe, tap one to open full size</p>` + gameHTML(p); $("pmake").textContent = (p && p.make) || ""; return; }
   $("pprev").innerHTML = vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"${img ? ` poster="${esc(img)}"` : ""}></video>` : img ? `<img src="${esc(img)}" alt="The design">` : `<div class="none"><img src="cookie.webp" alt="">No design yet.<br>It shows here once it's made.</div>`;
   const links = [];
   if (img) links.push(`<a class="btn sm" href="${esc(img)}" target="_blank" rel="noopener">Open full size ↗</a>`);
   if (vid) links.push(`<a class="btn sm" href="${esc(vid)}" target="_blank" rel="noopener">Open the reel ↗</a>`);
   if (p && /^https:\/\//.test(p.link || "")) links.push(`<a class="btn sm" href="${esc(p.link)}" target="_blank" rel="noopener">View on Instagram ↗</a>`);
   if (p && slidesOf(p).length > 1) links.unshift(`<span class="muted" style="font-size:13px">${p.slides.length} slides:</span>` + p.slides.map((s, i) => `<a class="btn sm" href="${esc(s)}" target="_blank" rel="noopener">${i+1}</a>`).join(""));
+  $("pprev").innerHTML += gameHTML(p);
   if (links.length) $("pprev").innerHTML += `<div class="acts">${links.join("")}</div>`;
   $("pmake").textContent = (p && p.make) || "";
 }
@@ -707,6 +731,50 @@ Format: ${$("p_format").value}. Date: ${$("p_date").value}. Theme: ${$("p_pillar
   } catch (err) { $("aiw").textContent = err && err.code === "rate_limited" ? "Too many tries. Wait a minute." : err && err.code === "not_granted" ? "The caption helper isn't allowed here." : "Couldn't write a caption right now."; if (err && err.code === "not_granted") b.hidden = true; }
   b.disabled = false; };
 
+
+const LCG = [["2026-12-22","Cookie's Pancake Tower","pancake"],["2026-12-24","Little Chef Memory Match","memory"],["2026-12-26","Cookie Catch","catch"],["2026-12-28","Muffin Pop","muffin"],["2026-12-30","Cookie Hop","hop"],["2027-01-01","Donut Dash","donut"],["2027-01-03","Perfect Bake","bake"],["2027-01-05","Fruit Chop","chop"],["2027-01-07","Word Bake","words"],["2027-01-09","Recipe Recall","recipe"],["2027-01-11","Bakery Merge","merge"],["2027-01-13","Baker's Maths","maths"],["2027-01-15","Cookie's Kitchen Quest","quest"],["2027-01-17","Cookie's Snow Slide","snow"]];
+const GBASE = "littlechefgames.netlify.app/";
+function gameFor(p) {
+  if (!p) return null;
+  const t = ((p.title || "") + " " + (p.caption || "") + " " + (p.make || "")).toLowerCase();
+  let g = LCG.find(x => t.includes(x[1].toLowerCase()) || t.includes(x[1].toLowerCase().replace(/^cookie's |^little chef /, "")) || t.includes(GBASE + x[2]));
+  if (!g && (p.format === "Game" || p.pillar === "Game")) g = LCG.filter(x => x[0] <= p.date).pop() || LCG[0];
+  if (g) return {name: g[1], short: GBASE + g[2], url: "https://" + GBASE + g[2]};
+  if (t.includes("littlechefgames")) return {name: "Little Chef games", short: GBASE.slice(0, -1), url: "https://" + GBASE};
+  return null;
+}
+function gameHTML(p) { const g = gameFor(p); if (!g) return "";
+  return `<div class="glink">🎮 <b>Game link:</b> <a class="u" href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.short)}</a><button type="button" class="btn sm" data-copy="${esc(g.url)}">Copy link</button><a class="btn sm" href="${esc(g.url)}" target="_blank" rel="noopener">Play ${esc(g.name)} ↗</a></div>`; }
+document.addEventListener("click", async e => { const b = e.target.closest(".glink [data-copy]"); if (!b) return; e.preventDefault(); e.stopPropagation();
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast("Game link copied"); } catch (err) { toast(b.dataset.copy); } }, true);
+function initCookie() {
+  const box = $("ckM"), inp = $("ckI"), hist = []; let busy = false;
+  const add = (who, text) => { const d = document.createElement("div"); d.className = "ckm " + who; d.textContent = text; box.appendChild(d); box.scrollTop = box.scrollHeight; return d; };
+  add("a", "Hi Faseeha! I'm Cookie 🍪 Ask me anything: captions, post ideas, replies to parents, what's planned, game links, maths, or any other question.");
+  $("ckBtn").hidden = false;
+  $("ckBtn").onclick = () => { $("ckP").hidden = false; $("ckBtn").hidden = true; inp.focus(); };
+  $("ckX").onclick = () => { $("ckP").hidden = true; $("ckBtn").hidden = false; };
+  const ctx = () => { const t = today(), end = addDays(t, 6);
+    const up = posts.filter(p => p.date >= t && p.date <= end).sort(sortT).map(p => { const g = gameFor(p); return `- ${p.date} ${p.time || ""} | ${p.format} | ${p.title} | status: ${p.status}${g ? " | game link: " + g.url : ""}`; }).join("\n");
+    return `You are Cookie, the friendly cookie mascot and AI helper inside the Little Chef content calendar. You help Faseeha, the manager of Little Chef by Pista House, with absolutely anything she asks: Instagram captions and hashtags, post, reel and story ideas, replies to parents and schools, planning, maths, writing, or general questions.
+About Little Chef by Pista House: a kids' baking brand in Hyderabad (website littlechefs.in, Instagram @littlechefbypistahouse, bookings 9133308091). Kids visit the Pista House factory, bake, and play free web games. The characters are Aarav (boy chef), Anaya (girl chef) and Cookie (the mascot).
+Rules: answer in simple, warm, short words. Use plain text, no markdown tables, no # headings. For public post text never mention prizes or winning. Never invent prices, reviews or facts about the business; if you don't know, say so and suggest what to check.
+Today is ${t}.
+Games (each runs 2 days from its date; links to share):
+${LCG.map(x => `- ${x[0]}: ${x[1]} → https://${GBASE}${x[2]}`).join("\n")}
+Calendar for the next 7 days:
+${up || "(nothing planned)"}`; };
+  const ask = async q => { q = q.trim(); if (!q || busy) return; busy = true; $("ckGo").disabled = true; inp.value = ""; $("ckS").hidden = true;
+    add("u", q); hist.push({role: "user", content: q}); const a = add("a", "Thinking…");
+    try { const r = await sample([{role: "user", content: ctx()}, {role: "assistant", content: "Got it! I'm Cookie, ready to help."}, ...hist.slice(-12)], {modelTier: "default", cache: false, onText: ({text}) => { a.textContent = text; box.scrollTop = box.scrollHeight; }});
+      const txt = (r && r.text) || "Sorry, I couldn't answer that. Try again?"; a.textContent = txt; hist.push({role: "assistant", content: txt});
+      const c = document.createElement("button"); c.type = "button"; c.className = "cc"; c.textContent = "Copy"; c.onclick = async () => { try { await navigator.clipboard.writeText(txt); toast("Copied"); } catch (e) { toast("Couldn't copy"); } }; a.appendChild(c);
+    } catch (err) { hist.pop(); a.textContent = err && err.code === "rate_limited" ? "I'm a bit busy. Wait a minute and ask again." : err && err.code === "not_granted" ? "I'm not allowed to answer here." : "Sorry, I couldn't answer right now. Try again."; if (err && err.code === "not_granted") { $("ckP").hidden = true; } }
+    box.scrollTop = box.scrollHeight; busy = false; $("ckGo").disabled = false; inp.focus(); };
+  $("ckF").onsubmit = e => { e.preventDefault(); ask(inp.value); };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(inp.value); } });
+  $("ckS").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
+}
 $("mPrev").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m-2, 1)).slice(0,7); render(); };
 $("mNext").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m, 1)).slice(0,7); render(); };
 $("mToday").onclick = () => { calM = today().slice(0,7); pick(today()); };
@@ -721,9 +789,17 @@ const timer = setTimeout(() => { if (!posts.length) $("next7").innerHTML = `<p c
   if (!db) { clearTimeout(timer); $("next7").innerHTML = `<p class="muted">Sign in to see the calendar.</p>`; return; }
   db.collection("posts").onSnapshot(snap => { clearTimeout(timer); posts = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()})); render();
     if (edit && !$("pm").hidden) { const p = posts.find(x => x.id === edit); if (p) prev(p); } }, err => { clearTimeout(timer); console.error(err); $("next7").innerHTML = `<p class="muted">Couldn't load the calendar.</p>`; });
-  try { sample = await window.claude.use("sample"); if (sample) $("aiBtn").hidden = false; } catch (e) { sample = null; }
+  try { sample = await window.claude.use("sample"); if (sample) { $("aiBtn").hidden = false; document.readyState === "loading" ? addEventListener("DOMContentLoaded", initCookie) : initCookie(); } } catch (e) { sample = null; }
 })();
 }
 </script>
+
+<button type="button" id="ckBtn" hidden aria-label="Ask Cookie, your AI helper"><img src="cookie.webp" alt=""><span>Ask Cookie</span></button>
+<section id="ckP" hidden aria-label="Cookie, your AI helper">
+  <div class="ckh"><img src="cookie.webp" alt=""><div><b>Cookie</b><span>Your Little Chef helper · ask me anything</span></div><button type="button" id="ckX">Close</button></div>
+  <div id="ckM" aria-live="polite"></div>
+  <div id="ckS"><button type="button">What's planned today?</button><button type="button">Write a caption for today's game</button><button type="button">Give me 3 post ideas for this week</button><button type="button">Reply to a parent asking about bookings</button></div>
+  <form id="ckF"><textarea id="ckI" placeholder="Ask Cookie anything…" aria-label="Your question"></textarea><button type="submit" id="ckGo">Send</button></form>
+</section>
 </body>
 </html>
