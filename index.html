@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Little Chef dashboard</title>
+<title>Little Chef admin panel</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Little Chef content calendar: a month planner for Instagram with two posts, one story, one reel and one game a day. Each day shows its designs, colour-coded by format, and opens a window with the picture, caption, hashtags, what to make and its status from To design to Posted. Navy, light blue and lime, with a Coming up list for the week and an AI caption helper.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap">
@@ -27,6 +27,8 @@ label{display:block;font-weight:600;font-size:13px;color:var(--soft);margin-bott
 <body>
 
 <style>
+#lcWho{display:none!important}
+
 html.lc-locked body>*:not(#lcGate){visibility:hidden}
 #lcGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#0b2d87;overflow:auto;font-family:Fredoka,system-ui,sans-serif}
 #lcGate::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.08) 3px,transparent 3.6px);background-size:40px 40px;pointer-events:none}
@@ -148,9 +150,10 @@ const adapter = {
 
 function apply() {
   html.classList.toggle("lc-view", !me.edit);
+  window.dispatchEvent(new CustomEvent("lc-me", { detail: { ...me } }));
   $g("lcMe").textContent = me.name; $g("lcUsersBtn").hidden = !me.users; $g("lcWho").hidden = false;
-  const g = document.querySelector('a[href*="littlechefgames.netlify.app"]');
-  if (g) { g.id = "lcGames"; g.hidden = !me.games; g.href = "https://littlechefgames.netlify.app/" + (slug(me.name) === "mohddis" ? "mohddis" : "admin"); }
+  const g = document.querySelector('a[href$="games/admin.html"]');
+  if (g) { g.id = "lcGames"; g.hidden = !me.games; }
 }
 async function importContent() {
   const any = await getDocs(query(collection(fs, "posts"), limit(1)));
@@ -225,6 +228,12 @@ $g("lcSetup").onsubmit = async e => {
   $g("lcSGo").disabled = false;
 };
 $g("lcOut").onclick = () => signOut(auth);
+window.LCAUTH = {
+  signOut: () => signOut(auth),
+  openUsers: () => $g("lcUsersBtn").click(),
+  gamesKey: async () => { try { const d = await getDoc(doc(fs, "config", "games")); return d.exists() ? d.data().key : ""; } catch (e) { return ""; } }
+};
+
 
 /* ---------- users screen ---------- */
 const chip = (on, t) => `<span class="chip${on ? " on" : ""}">${on ? "✓" : "✕"} ${t}</span>`;
@@ -268,6 +277,45 @@ $g("lcUForm").onsubmit = async e => {
 </script>
 
 <style>
+#lcTabs{position:sticky;top:0;z-index:40;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px clamp(12px,3vw,32px);background:var(--navy);border-bottom:1px solid rgba(255,255,255,.15)}
+#lcTabs .tl{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;margin-right:8px}
+#lcTabs .tl img{height:34px}
+#lcTabs button{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:600 15px Fredoka,system-ui,sans-serif;cursor:pointer}
+#lcTabs button.on{background:var(--lime);border-color:var(--lime2);color:#0b2d87}
+#lcTabs .sp{flex:1}
+#lcTabs .who{color:#cdeefb;font-size:14px}
+#lcGamesPane{padding:14px clamp(12px,3vw,32px) 24px}
+#lcGamesPane iframe{width:100%;height:calc(100vh - 100px);min-height:700px;border:0;border-radius:24px;background:#fff;display:block}
+#lcGamesPane[hidden],#lcTabs [hidden]{display:none!important}
+html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{display:none!important}
+</style>
+<nav id="lcTabs" aria-label="Dashboard sections">
+  <span class="tl"><img src="logo.webp" alt="">Admin panel</span>
+  <button type="button" data-tab="cal" class="on">📅 Content calendar</button>
+  <button type="button" data-tab="games" id="tabGames">🎮 Games admin</button>
+  <button type="button" data-tab="users" id="tabUsers" hidden>👥 Users</button>
+  <span class="sp"></span><span class="who" id="tabWho"></span>
+  <button type="button" id="tabOut">Log out</button>
+</nav>
+<div id="lcGamesPane" hidden><iframe id="lcGamesFrame" title="Games admin"></iframe></div>
+<script>
+(function(){
+  const $t=id=>document.getElementById(id); let me=null;
+  window.addEventListener("lc-me",e=>{me=e.detail;$t("tabWho").textContent="Hi, "+me.name;$t("tabUsers").hidden=!me.users;$t("tabGames").hidden=!me.games});
+  function show(t){
+    if(t==="users"){window.LCAUTH&&LCAUTH.openUsers();return}
+    document.querySelectorAll("#lcTabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+    document.documentElement.classList.toggle("lc-tab-games",t==="games");
+    $t("lcGamesPane").hidden=t!=="games";
+    if(t==="games"){const f=$t("lcGamesFrame");if(!f.src)f.src="https://littlechefgames.netlify.app/"+(me&&/^mohddis$/i.test(me.name.trim())?"mohddis":"admin")}
+    window.scrollTo(0,0);
+  }
+  $t("lcTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)});
+  $t("tabOut").onclick=()=>window.LCAUTH&&LCAUTH.signOut();
+})();
+</script>
+
+<style>
 .top{background:var(--navy);color:#fff;padding:14px clamp(14px,3vw,32px) 0}
 .tin{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .tin img{height:54px;width:auto;background:#fff;border-radius:16px;padding:4px 8px}
@@ -287,7 +335,7 @@ $g("lcUForm").onsubmit = async e => {
     <h1>Content calendar<span>2 posts · 1 story · 1 reel · 1 game, every day</span></h1>
     <div class="kp"><div><b id="kToday">–</b><small>today</small></div><div><b id="kWeek">–</b><small>ready this week</small></div><div><b id="kPosted">–</b><small>posted</small></div></div>
   </div>
-  <div class="rule"><span><i style="background:#10b981"></i>10:00 Story</span><span><i style="background:var(--lime2)"></i>12:30 Post</span><span><i style="background:#f1c94b"></i>16:00 Game</span><span><i style="background:#7aa2ff"></i>18:30 Reel</span><span><i style="background:var(--lime2)"></i>20:30 Post</span><a class="btn lime sm" href="https://littlechefgames.netlify.app/admin.html" target="_blank" rel="noopener">Game admin panel ↗</a><a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Instagram ↗</a></div>
+  <div class="rule"><span><i style="background:#10b981"></i>10:00 Story</span><span><i style="background:var(--lime2)"></i>12:30 Post</span><span><i style="background:#f1c94b"></i>16:00 Game</span><span><i style="background:#7aa2ff"></i>18:30 Reel</span><span><i style="background:var(--lime2)"></i>20:30 Post</span><a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Instagram ↗</a></div>
 </header>
 
 <style>
