@@ -677,6 +677,14 @@ main{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;displ
 
 <style>
 /* Playful cards look */
+#pf{align-content:start}
+.igbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:linear-gradient(90deg,#fdf0ff,#fff3e6);border:2px solid #f3c6ff;border-radius:16px;padding:10px 12px;margin:8px 0}
+.igbar .btn.ig{background:linear-gradient(90deg,#833ab4,#e1306c,#f77737);border:0;color:#fff}
+.igbar small{display:block;width:100%;color:var(--soft);font-size:12px}
+.igsteps{background:var(--panel2);border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:8px 0;font-size:14px}
+.igsteps ol{margin:6px 0 0;padding-left:20px}.igsteps li{margin:2px 0}
+.pc .igc{font-size:11px;font-weight:700;color:#c13584}
+
 .day{min-height:0!important;gap:3px!important}
 .dthumb{aspect-ratio:auto!important;height:64px;object-fit:cover}
 .more{font-size:11px;font-weight:600;color:var(--soft);padding:0 4px}
@@ -876,21 +884,21 @@ function renderDay() {
   const names = {Post:["post","posts"], Carousel:["carousel","carousels"], Story:["story","stories"], Reel:["reel","reels"], Game:["game","games"]};
   const sum = Object.keys(names).map(f => { const n = L.filter(p => p.format === f).length; return n ? `${n} ${names[f][n === 1 ? 0 : 1]}` : ""; }).filter(Boolean).join(" · ");
   $("dayp").innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-add="${esc(sel)}">+ Add to this day</button></div>` +
-    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="pgrid">${L.map(p => { const g = gameFor(p); return `<button type="button" class="pc" data-pid="${esc(p.id)}">${p.image ? `<img class="im" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="ph f-${esc(p.format)}">${esc(p.format)}</span>`}<span class="bd"><span><span class="pill f-${esc(p.format)}">${p.format === "Game" ? "🎮 " : ""}${esc(p.format)}</span></span><span class="t">${esc(p.title)}</span>${g ? `<span class="gtag">🎮 ${esc(g.short)}</span>` : ""}<span class="row"><span>${esc(t12(p.time))}</span>${pill(p.status)}</span></span></button>`; }).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
+    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="pgrid">${L.map(p => { const g = gameFor(p); return `<button type="button" class="pc" data-pid="${esc(p.id)}">${p.image ? `<img class="im" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="ph f-${esc(p.format)}">${esc(p.format)}</span>`}<span class="bd"><span><span class="pill f-${esc(p.format)}">${p.format === "Game" ? "🎮 " : ""}${esc(p.format)}</span></span><span class="t">${esc(p.title)}</span>${g ? `<span class="gtag">🎮 ${esc(g.short)}</span>` : ""}<span class="row"><span>${esc(t12(p.time))}</span>${pill(p.status)}</span>${p.status !== "Posted" && (p.image || p.video) ? `<span class="igc">📲 Tap to post</span>` : ""}</span></button>`; }).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
 }
 function pick(k) { sel = k; render(); $("dayp").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"nearest"}); }
 
 function prev(p) {
   const img = p && p.image, vid = p && p.video;
   const sl = slidesOf(p);
-  if (!vid && sl.length > 1) { $("pprev").innerHTML = `<div class="strip">${sl.map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Slide ${i+1}" loading="lazy"></a>`).join("")}</div><p class="muted" style="font-size:13px;margin:0">${sl.length} slides · swipe, tap one to open full size</p>` + gameHTML(p); $("pmake").textContent = (p && p.make) || ""; return; }
+  if (!vid && sl.length > 1) { $("pprev").innerHTML = `<div class="strip">${sl.map((u,i) => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Slide ${i+1}" loading="lazy"></a>`).join("")}</div><p class="muted" style="font-size:13px;margin:0">${sl.length} slides · swipe, tap one to open full size</p>` + igBar(p) + gameHTML(p); igP = p; igPrep(p); $("pmake").textContent = (p && p.make) || ""; return; }
   $("pprev").innerHTML = vid ? `<video src="${esc(vid)}" controls playsinline preload="metadata"${img ? ` poster="${esc(img)}"` : ""}></video>` : img ? `<img src="${esc(img)}" alt="The design">` : `<div class="none"><img src="cookie.webp" alt="">No design yet.<br>It shows here once it's made.</div>`;
   const links = [];
   if (img) links.push(`<a class="btn sm" href="${esc(img)}" target="_blank" rel="noopener">Open full size ↗</a>`);
   if (vid) links.push(`<a class="btn sm" href="${esc(vid)}" target="_blank" rel="noopener">Open the reel ↗</a>`);
   if (p && /^https:\/\//.test(p.link || "")) links.push(`<a class="btn sm" href="${esc(p.link)}" target="_blank" rel="noopener">View on Instagram ↗</a>`);
   if (p && slidesOf(p).length > 1) links.unshift(`<span class="muted" style="font-size:13px">${p.slides.length} slides:</span>` + p.slides.map((s, i) => `<a class="btn sm" href="${esc(s)}" target="_blank" rel="noopener">${i+1}</a>`).join(""));
-  $("pprev").innerHTML += gameHTML(p);
+  $("pprev").innerHTML += igBar(p) + gameHTML(p); igP = p; if (p) igPrep(p);
   if (links.length) $("pprev").innerHTML += `<div class="acts">${links.join("")}</div>`;
   $("pmake").textContent = (p && p.make) || "";
 }
@@ -1005,6 +1013,41 @@ function renderGame() {
   $("gToday").innerHTML = `<h2>🎮 Today's game</h2><div class="gm"><img src="${esc(gp ? gp.image : "cookie.webp")}" alt=""><div><b>${esc(g[1])}</b><span>${esc(left || "Live now")}</span></div></div><div class="glink"><a class="u" href="${esc(url)}" target="_blank" rel="noopener">${esc(GBASE + g[2])}</a><button type="button" class="btn sm" data-copy="${esc(url)}">Copy link</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Play ↗</a></div>`;
 }
 try { new MutationObserver(hello).observe(document.getElementById("lcName"), {childList:true, characterData:true, subtree:true}); } catch (e) {}
+
+let igP = null, igFiles = null, igFor = null;
+const igOpen = u => { const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); };
+const igText = p => { const g = gameFor(p); const parts = [(p.caption || "").trim(), (p.hashtags || "").trim()].filter(Boolean); if (g) parts.push(`🎮 Play: ${g.url}`); return parts.join("\n\n"); };
+const igUrls = p => { const sl = slidesOf(p); if (p.video) return [p.video]; if (sl.length > 1) return sl; return p.image ? [p.image] : []; };
+async function igPrep(p) { igFor = p.id; igFiles = null; const us = igUrls(p); if (!us.length) return;
+  try { const fs = await Promise.all(us.map(async (u, i) => { const r = await fetch(u); if (!r.ok) throw new Error(r.status); const b = await r.blob(); const ext = (u.split("?")[0].split(".").pop() || "jpg").toLowerCase(); return new File([b], `little-chef-${p.date}-${i + 1}.${ext}`, {type: b.type || (ext === "mp4" ? "video/mp4" : "image/jpeg")}); }));
+    if (igFor === p.id) igFiles = fs; } catch (e) { console.warn("prep", e); } }
+function igBar(p) {
+  if (!p || !igUrls(p).length) return `<div class="igbar"><b>📲 Post to Instagram</b><small>Add the design first, then you can post it from here.</small></div>`;
+  const what = p.format === "Story" || (p.format === "Game" && !p.slides?.length) ? "story" : p.format === "Reel" ? "reel" : p.format === "Carousel" ? "carousel" : "post";
+  return `<div class="igbar"><button type="button" class="btn ig" id="igGo">📲 Post to Instagram</button><a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Open our Instagram ↗</a><small>One tap copies the caption${gameFor(p) ? " and game link" : ""} and sends the ${what} ${igUrls(p).length > 1 ? `(${igUrls(p).length} slides) ` : ""}to Instagram. Then mark it posted.</small></div><div id="igHelp"></div>`;
+}
+async function igGo() { const p = igP; if (!p) return; const txt = igText(p);
+  try { await navigator.clipboard.writeText(txt); } catch (e) {}
+  const what = p.format === "Story" || p.format === "Game" ? "Story" : p.format === "Reel" ? "Reel" : "Post";
+  if (!igFiles) await igPrep(p);
+  const fs = igFiles || [];
+  if (fs.length && navigator.canShare && navigator.canShare({files: fs})) {
+    try { await navigator.share({files: fs, text: txt}); igHelp(p, "shared", what); return; } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  // computer: download the files, open Instagram
+  let dl = 0;
+  for (const fl of fs) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(fl); a.download = fl.name; document.body.appendChild(a); a.click(); a.remove(); dl++; } catch (e) {} }
+  if (!fs.length) igUrls(p).forEach(u => igOpen(u));
+  igOpen("https://www.instagram.com/");
+  igHelp(p, dl ? "downloaded" : "opened", what);
+}
+function igHelp(p, how, what) { const g = gameFor(p);
+  const steps = how === "shared"
+    ? [`In the share menu pick <b>Instagram</b>, then <b>${what}</b>.`, what === "Story" ? (g ? `Add a <b>Link sticker</b>, paste the game link (it's copied).` : `Add stickers or text if you like, then share.`) : `On the caption screen, long-press and <b>Paste</b>: the caption and hashtags are copied.`, `Share it, then press <b>Mark posted</b> here.`]
+    : [`${how === "downloaded" ? "The design is in your Downloads" : "The design opened in a new tab: save it"}. Instagram opened in a new tab.`, `In Instagram press <b>+ Create</b> → choose <b>${what}</b> → select the file${igUrls(p).length > 1 ? "s, in order" : ""}.`, what === "Story" ? `Stories post from the phone app: open this calendar on your phone and press Post to Instagram there.` : `Paste the caption (it's copied) and share.`, `Come back and press <b>Mark posted</b>.`];
+  const h = document.getElementById("igHelp"); if (h) h.innerHTML = `<div class="igsteps">✅ Caption${g ? " and game link" : ""} copied.<ol>${steps.map(x => `<li>${x}</li>`).join("")}</ol></div>`;
+}
+document.addEventListener("click", e => { if (e.target.closest("#igGo")) { e.preventDefault(); igGo(); } });
 $("mPrev").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m-2, 1)).slice(0,7); render(); };
 $("mNext").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m, 1)).slice(0,7); render(); };
 $("mToday").onclick = () => { calM = today().slice(0,7); pick(today()); };
