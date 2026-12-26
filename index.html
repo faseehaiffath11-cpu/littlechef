@@ -586,7 +586,7 @@ main{max-width:1360px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 56px;display:
   <aside class="side" aria-label="Today's game and numbers">
     <div class="card gcard" id="gToday"></div>
     <div class="card kcard"><div><b id="kToday">–</b><small>today</small></div><div><b id="kWeek">–</b><small>week ready</small></div><div><b id="kPosted">–</b><small>posted</small></div></div>
-    <div class="card next"><h2>Coming up</h2><p class="muted" style="font-size:14px;margin:2px 0 0">Tomorrow and the day after.</p><div class="list" id="next7"></div></div>
+    <div class="card next"><h2>Coming up</h2><p class="muted" style="font-size:14px;margin:2px 0 0">Tomorrow, in posting order.</p><div class="list" id="next7"></div></div>
   </aside>
   <section class="card monthS" aria-label="Month calendar">
     <div class="ctool">
@@ -709,10 +709,10 @@ function render() {
   }
   $("cal").innerHTML = h;
   renderDay(); renderWeek(); renderGame(); hello();
-  const t = today(), end = addDays(t, 6), soon = posts.filter(p => p.date > t && p.date <= addDays(t, 2) && shown(p)).sort(sortT);
+  const t = today(), end = addDays(t, 6), soon = posts.filter(p => p.date === addDays(t, 1) && shown(p)).sort(sortT);
   let last = "";
   $("next7").innerHTML = soon.length ? soon.map(p => { const hd = p.date !== last ? `<div class="dh">${p.date === t ? "Today" : esc(fmtDate(p.date))}</div>` : ""; last = p.date;
-    return hd + `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><div class="t">${esc(p.title)}</div><div class="d">${esc(t12(p.time))} · ${esc(p.format)}</div></div><div class="r">${pill(p.status)}</div></button>`; }).join("") : `<p class="muted">Nothing planned for the next 2 days.</p>`;
+    return hd + `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><div class="t">${esc(p.title)}</div><div class="d">${esc(t12(p.time))} · ${esc(p.format)}</div></div><div class="r">${pill(p.status)}</div></button>`; }).join("") : `<p class="muted">Nothing planned for tomorrow.</p>`;
   const tw = posts.filter(p => p.date >= t && p.date <= end);
   $("kToday").textContent = posts.filter(p => p.date === t).length;
   $("kWeek").textContent = `${tw.filter(p => ["Designed","Approved","Posted"].includes(p.status)).length}/${tw.length}`;
