@@ -406,7 +406,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
     $p("gpHello").textContent=`${greet()}, ${me?me.name:""} 👋`;
     $p("gpHeroT").textContent=live?"Here's how the current game is doing. Each game runs for 2 days; the winner is decided when it ends.":`Results for ${g.title} (${fmt(r.start)} – ${fmt(r.last)}).`;
     $p("gpChipG").textContent="🎮 "+g.title; $p("gpChipC").textContent="⏰ "+(live?left(r.last):"Ended "+fmt(r.last));
-    $p("gpBoard").innerHTML='<tr><td colspan="4">Loading…</td></tr>'; $p("gpPl").innerHTML='<tr><td colspan="6">Loading…</td></tr>';
+    $p("gpBoard").innerHTML='<tr><td colspan="4">Loading…</td></tr>'; $p("gpPl").innerHTML='<tr><td colspan="8">Loading…</td></tr>';
     const [st,lb,pl]=await Promise.all([LC.stats(day,id),LC.leaderboard(day,id,50,key),LC.players(day,id,key)]);
     const top=lb.ok&&Array.isArray(lb.top)?lb.top:[], P=pl.ok&&Array.isArray(pl.players)?pl.players:[], locked=!lb.ok;
     $p("gpPlayers").textContent=st.ok?st.players:"–"; $p("gpPlays").textContent=st.ok?st.plays:"–";
@@ -419,7 +419,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
     const hm=Math.max(1,...hrs), span=hrs.slice(8,24);
     $p("gpHours").innerHTML=span.map((n,i)=>`<div><i style="height:${n/hm*110}px" title="${n} players"></i>${(i+8)%12||12}${i+8<12?"a":"p"}</div>`).join("");
     $p("gpBoard").innerHTML=locked?'<tr><td colspan="4">The leaderboard is private — see the note at the top.</td></tr>':(top.length?top.map(x=>`<tr><td><span class="rk">${x.rank}</span></td><td>${ig(x.handle)}</td><td><b>${e(x.score)}</b> ${e(g.unit||"")}</td><td>${e(x.time)}</td></tr>`).join(""):'<tr><td colspan="4">No scores yet.</td></tr>');
-    $p("gpPl").innerHTML=!pl.ok?'<tr><td colspan="6">Private — see the note at the top.</td></tr>':(P.length?P.map(x=>`<tr><td>${ig(x.handle)}</td><td>${e(x.plays)}</td><td>${x.best===null?"–":e(x.best)}</td><td>${x.follows?"✓":""}</td><td>${e(x.first)}</td><td>${e(x.last)}</td></tr>`).join(""):'<tr><td colspan="6">Nobody has played yet.</td></tr>');
+    $p("gpPl").innerHTML=!pl.ok?'<tr><td colspan="8">Private — see the note at the top.</td></tr>':(P.length?P.map(x=>`<tr><td>${ig(x.handle)}</td><td>${e(x.plays)}</td><td>${x.best===null?"–":e(x.best)}</td><td>${x.follows?"✓":""}</td><td>${e(x.first)}</td><td>${e(x.last)}</td></tr>`).join(""):'<tr><td colspan="8">Nobody has played yet.</td></tr>');
   }
   function renderList(){
     if(!ok())return; const L={live:"Live now",next:"Coming up",past:"Past game"};
@@ -468,11 +468,20 @@ html.lc-tab-leads header.top,html.lc-tab-leads main,html.lc-tab-leads #lcWho{dis
 .ldt input{max-width:340px}.ldt select{max-width:200px}
 .ldt .n{margin-left:auto;font-size:14px;color:var(--soft)}
 .ldw{background:var(--panel);border-radius:24px;box-shadow:0 6px 18px rgba(19,54,163,.08);overflow:auto}
-.ldtab{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+.ldtab{width:100%;border-collapse:collapse;font-size:14px;min-width:1280px}
 .ldtab th{position:sticky;top:0;background:#1336a3;color:#fff;text-align:left;padding:10px 12px;font-weight:600;white-space:nowrap}
 .ldtab td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 .ldtab tr.r{cursor:pointer}.ldtab tr.r:hover td{background:var(--panel2)}
 .ldtab td:nth-child(5),.ldtab td:nth-child(6){white-space:nowrap}
+.li-in{min-height:36px;padding:6px 8px;border-radius:10px;font-size:14px;border:1.5px solid transparent;background:transparent}
+.li-in:hover:not([disabled]){border-color:var(--line);background:var(--panel)}.li-in:focus{border-color:#1336a3;background:var(--panel)}
+.li-in[data-f=name]{font-weight:700;font-size:15px}
+select.li-in.sm{font-size:12px;min-height:28px;padding:2px 6px;color:var(--soft);width:auto;margin-top:2px}
+select.li-in.st{font-weight:700;font-size:12px;border-radius:999px;width:auto}
+.ldtab td{padding:6px 8px}
+.ldnote{white-space:nowrap}
+.ldtab td:nth-child(1){min-width:260px}.ldtab td:nth-child(3){min-width:200px}.ldtab td:nth-child(6){min-width:170px}.ldtab td:nth-child(8){white-space:nowrap}
+.li-in[data-f=name],.li-in[data-f=contact],.li-in[data-f=grades]{text-overflow:ellipsis}
 .ldtab .nm{font-weight:700;font-size:15px}.ldtab .sub{font-size:12px;color:var(--soft)}
 .ldtab .nt{max-width:320px;color:var(--soft);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lst{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}
@@ -497,8 +506,13 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
     <select id="ldC" aria-label="Source"></select>
     <span class="n" id="ldN"></span>
   </div>
-  <div class="ldw"><table class="ldtab"><thead><tr><th>School / name</th><th>Status</th><th>Contact</th><th>Students · grades</th><th>First contact</th><th>Follow-up</th></tr></thead><tbody id="ldB"><tr><td colspan="6" class="muted">Loading leads…</td></tr></tbody></table></div>
+  <div class="ldw"><table class="ldtab"><thead><tr><th>School / name</th><th>Status</th><th>Contact person</th><th>Phone</th><th>Students</th><th>Grades</th><th>Follow-up</th><th>Notes</th></tr></thead><tbody id="ldB"><tr><td colspan="8" class="muted">Loading leads…</td></tr></tbody></table></div>
 </section>
+<div class="ldm" id="ldN2" hidden><form id="ldNF">
+  <div class="hd"><h3>📝 Notes · <span id="ldNT"></span></h3><button type="button" class="btn sm" id="ldNX">Close</button></div>
+  <textarea id="ldNA" rows="9" placeholder="Write notes about this lead…"></textarea>
+  <div class="acts"><button type="submit" class="btn pri">Save notes</button><span class="muted" id="ldNE" role="status"></span></div>
+</form></div>
 <div class="ldm" id="ldM" hidden><form id="ldF">
   <div class="hd"><h3 id="ldFT">Lead</h3><button type="button" class="btn sm" id="ldX">Close</button></div>
   <div class="g2"><div><label for="lf_name">School / name</label><input id="lf_name" required></div><div><label for="lf_status">Status</label><select id="lf_status"></select></div></div>
@@ -521,7 +535,7 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
   const digits = p => String(p || "").split("/")[0].replace(/\D/g, "").slice(-10);
   const today = () => new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Kolkata"}).format(new Date());
   const PITCH = "Hello from Little Chef by Pista House! 👩‍🍳\nThank you for your interest in our Little Chef school factory visit.\n• Fully sponsored by Pista House: free for schools\n• Grades 1 to 5, up to 40 students + 4 teachers per school\n• At the Pista House factory, Shamshabad\n• Muffin activity or donut decoration, plus a factory tour\n• Little Chef passport certificate, graduation ceremony and group photo\n• Meal box for every child\nPlease share your school name, area, grades, number of students and preferred month. For bookings call 9133308091.";
-  let db = null, me = null, L = [], filt = "all", edit = null, started = false;
+  let db = null, me = null, L = [], filt = "all", edit = null, started = false, pend = false;
   $l("ldS").innerHTML = `<option value="">All statuses</option>` + ST.map(s => `<option>${e(s[0])}</option>`).join("") + `<option value="-">No status</option>`;
   $l("ldC").innerHTML = `<option value="">All sources</option>` + SRC.map(s => `<option>${e(s)}</option>`).join("");
   $l("lf_status").innerHTML = `<option value="">No status</option>` + ST.map(s => `<option>${e(s[0])}</option>`).join("");
@@ -538,7 +552,15 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
     $l("ldK").innerHTML = KP.map(k => `<button type="button" data-k="${k[0]}" class="${filt === k[0] ? "on" : ""}"><b>${L.filter(k[2]).length}</b><span>${e(k[1])}</span></button>`).join("");
     const R = L.filter(x => kf(x) && (!s || (s === "-" ? !x.status : x.status === s)) && (!c || x.source === c) && (!q || [x.name, x.phone, x.contact, x.ig, x.notes, x.grades, x.month].join(" ").toLowerCase().includes(q)));
     $l("ldN").textContent = `${R.length} of ${L.length}`;
-    $l("ldB").innerHTML = R.length ? R.map(x => `<tr class="r" data-id="${e(x.id)}"><td><div class="nm">${e(x.name)}</div><div class="sub">${e(x.source || "")}</div></td><td>${pill(x.status)}</td><td><div>${e(x.contact || "")}</div><div class="sub">${e(x.phone || "")}</div><div class="lact" style="margin-top:6px">${acts(x)}</div></td><td>${e(x.students || "")}${x.grades ? `<div class="sub">${e(x.grades)}</div>` : ""}</td><td>${e(fd(x.first))}</td><td>${x.next ? `<b style="color:${x.next <= today() ? "#c62828" : "inherit"}">${e(fd(x.next))}</b>` : ""}${x.month ? `<div class="sub">Wants: ${e(x.month)}</div>` : ""}</td></tr>`).join("") : `<tr><td colspan="6" class="muted">${L.length ? "No leads match." : "No leads yet."}</td></tr>`;
+    $l("ldB").innerHTML = R.length ? R.map(x => { const ro = me && me.edit ? "" : " disabled"; const inp = (f, w, ph) => `<input class="li-in" data-f="${f}" value="${e(x[f] || "")}" placeholder="${ph || ""}" style="width:${w}"${ro}>`;
+      return `<tr data-id="${e(x.id)}"><td>${inp("name", "100%", "School / name")}<select class="li-in sm" data-f="source"${ro}><option value="">Source</option>${SRC.map(o => `<option${o === x.source ? " selected" : ""}>${e(o)}</option>`).join("")}</select></td>
+      <td><select class="li-in st" data-f="status" style="background:${sc(x.status)[1]};color:${sc(x.status)[2]}"${ro}><option value="">No status</option>${ST.map(o => `<option${o[0] === x.status ? " selected" : ""}>${e(o[0])}</option>`).join("")}</select></td>
+      <td>${inp("contact", "100%", "Name")}</td>
+      <td>${inp("phone", "120px", "Phone")}<div class="lact" style="margin-top:6px">${acts(x)}</div></td>
+      <td>${inp("students", "70px", "–")}</td>
+      <td>${inp("grades", "100%", "–")}</td>
+      <td><input class="li-in" type="date" data-f="next" value="${e(x.next || "")}" style="width:140px;${x.next && x.next <= today() ? "color:#c62828;font-weight:700" : ""}"${ro}>${x.month ? `<div class="sub">Wants: ${e(x.month)}</div>` : ""}</td>
+      <td><button type="button" class="btn sm ldnote" data-note="${e(x.id)}" title="${e(x.notes || "")}">📝 ${x.notes ? "Notes" : "Add note"}</button><button type="button" class="btn sm ghost" data-more="${e(x.id)}" title="More details">⋯</button></td></tr>`; }).join("") : `<tr><td colspan="8" class="muted">${L.length ? "No leads match." : "No leads yet."}</td></tr>`;
   }
   function open(id) {
     edit = id; const x = id ? L.find(y => y.id === id) : {};
@@ -555,13 +577,25 @@ html.lc-view .ldm .btn.pri,html.lc-view #ldAdd{display:none!important}
     try { if (edit) await db.doc("leads/" + edit).update(d); else { const mx = L.reduce((m, y) => Math.max(m, y.order || 0), 0); await db.collection("leads").doc().set({...d, order:mx + 1, createdAt:d.updatedAt}); }
       $l("ldM").hidden = true; edit = null; } catch (err) { console.error(err); $l("ldFE").textContent = "Couldn't save. Check your access and try again."; } };
   $l("ldAdd").onclick = () => open(null);
-  $l("ldB").addEventListener("click", ev => { const r = ev.target.closest("tr.r"); if (r) open(r.dataset.id); });
+  $l("ldB").addEventListener("click", ev => { const n = ev.target.closest("[data-note]"), m = ev.target.closest("[data-more]"); if (n) openNote(n.dataset.note); else if (m) open(m.dataset.more); });
+  $l("ldB").addEventListener("change", async ev => { const f = ev.target.dataset.f, tr = ev.target.closest("tr[data-id]"); if (!f || !tr || !db || !me || !me.edit) return;
+    let v = ev.target.value.trim(); if (f === "name" && !v) { render(); return; }
+    try { await db.doc("leads/" + tr.dataset.id).update({[f]: v, updatedAt: new Date().toISOString(), updatedBy: me.name}); ev.target.style.boxShadow = "0 0 0 2px #b6dd73"; setTimeout(() => ev.target.style.boxShadow = "", 900); }
+    catch (err) { console.error(err); alertSave(); } });
+  $l("ldB").addEventListener("focusout", () => setTimeout(() => { if (pend && !$l("ldB").contains(document.activeElement)) { pend = false; render(); } }, 50));
+  let noteId = null;
+  function openNote(id) { const x = L.find(y => y.id === id); if (!x) return; noteId = id; $l("ldNT").textContent = x.name; $l("ldNA").value = x.notes || ""; $l("ldNA").disabled = !(me && me.edit); $l("ldNE").textContent = ""; $l("ldN2").hidden = false; $l("ldNA").focus(); }
+  $l("ldNX").onclick = () => { $l("ldN2").hidden = true; noteId = null; };
+  $l("ldN2").addEventListener("click", ev => { if (ev.target.id === "ldN2") { $l("ldN2").hidden = true; noteId = null; } });
+  $l("ldNF").onsubmit = async ev => { ev.preventDefault(); if (!noteId || !db || !me || !me.edit) return;
+    try { await db.doc("leads/" + noteId).update({notes: $l("ldNA").value, updatedAt: new Date().toISOString(), updatedBy: me.name}); $l("ldN2").hidden = true; noteId = null; } catch (err) { console.error(err); $l("ldNE").textContent = "Couldn't save. Try again."; } };
+  function alertSave() { $l("ldSync").textContent = "Couldn't save that change. Check your access."; setTimeout(() => $l("ldSync").textContent = "", 4000); }
   $l("ldK").addEventListener("click", ev => { const b = ev.target.closest("[data-k]"); if (b) { filt = b.dataset.k; render(); } });
   ["ldQ","ldS","ldC"].forEach(i => $l(i).addEventListener("input", render));
   window.addEventListener("lc-me", ev => { me = ev.detail; });
   window.LCLEADS = { open: async () => { if (started) return; started = true; db = await window.__fsdb;
-    db.collection("leads").onSnapshot(snap => { L = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.first || "").localeCompare(a.first || "") || (a.order || 0) - (b.order || 0)); $l("ldSync").textContent = ""; render(); },
-      err => { console.error(err); $l("ldB").innerHTML = `<tr><td colspan="6" class="muted">Couldn't load leads. Ask Faseeha to check access.</td></tr>`; }); } };
+    db.collection("leads").onSnapshot(snap => { L = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...d.data()})).sort((a, b) => (b.first || "").localeCompare(a.first || "") || (a.order || 0) - (b.order || 0)); if ($l("ldB").contains(document.activeElement)) pend = true; else render(); },
+      err => { console.error(err); $l("ldB").innerHTML = `<tr><td colspan="8" class="muted">Couldn't load leads. Ask Faseeha to check access.</td></tr>`; }); } };
 })();
 </script>
 
