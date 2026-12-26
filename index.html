@@ -487,11 +487,10 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
 </style>
 <header class="top">
   <div class="tin">
-    <img src="logo.webp" alt="Little Chef by Pista House">
-    <h1>Content calendar<span>2 posts · 1 story · 1 reel · 1 game, every day</span></h1>
-    <div class="kp"><div><b id="kToday">–</b><small>today</small></div><div><b id="kWeek">–</b><small>ready this week</small></div><div><b id="kPosted">–</b><small>posted</small></div></div>
+    <div class="tnav"><img class="tlogo" src="logo.webp" alt="Little Chef by Pista House"><span class="tttl">Content calendar</span><a class="btn lime sm tadm" href="https://faseehaiffath11-cpu.github.io/littlechef" target="_blank" rel="noopener">Admin panel ↗</a></div>
+    <div class="hi"><h1 id="hiT">Hello 👋</h1><p id="hiS">Loading today's plan…</p></div>
+    <div class="chars" aria-hidden="true"><img src="boy.webp" alt=""><img class="c" src="cookie.webp" alt=""><img src="girl.webp" alt=""></div>
   </div>
-  <div class="rule"><span><i style="background:#10b981"></i>10:00 Story</span><span><i style="background:var(--lime2)"></i>12:30 Post</span><span><i style="background:#f1c94b"></i>16:00 Game</span><span><i style="background:#7aa2ff"></i>18:30 Reel</span><span><i style="background:var(--lime2)"></i>20:30 Post</span><a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Instagram ↗</a></div>
 </header>
 
 <style>
@@ -529,8 +528,67 @@ main{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;displ
 @media(max-width:1020px){main{grid-template-columns:1fr}}
 @media(max-width:700px){.cal{gap:3px}.day{min-height:84px;padding:4px;border-radius:10px}.dthumb{display:none}.chipp span{display:none}.chipp{padding:4px;justify-content:center}.chipp b{width:9px;height:9px}.dn em{display:none}.dow{font-size:11px}.ctool h2{min-width:0;font-size:20px}}
 </style>
+
+<style>
+/* Playful cards look */
+.tadm,.tttl{display:none!important}
+.top{background:var(--navy);color:#fff;padding:20px clamp(16px,3vw,40px) 64px;border-radius:0 0 40px 40px;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(205,238,251,.08);right:22%;top:-260px}
+.top::after{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(217,247,166,.08);left:-90px;bottom:-200px}
+.tin{max-width:1360px;margin:0 auto;position:relative;z-index:1;display:block}
+.tnav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tlogo{height:56px;width:auto;background:#fff;border-radius:16px;padding:4px 10px}
+.tttl{font-weight:600;font-size:18px;background:rgba(255,255,255,.12);border-radius:999px;padding:8px 18px}
+.tadm{margin-left:auto}
+.hi{margin-top:22px;max-width:62%}
+.hi h1{font-size:clamp(28px,4vw,42px);font-weight:700}
+.hi p{margin:6px 0 0;font-size:17px;color:#cdeefb}
+.chars{position:absolute;right:10px;bottom:-66px;display:flex;align-items:flex-end;pointer-events:none}
+.chars img{height:170px;width:auto;background:none!important;padding:0!important;border-radius:0!important}.chars .c{height:130px;margin:0 -16px}
+main{max-width:1360px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 56px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.card{background:var(--panel);border:0;border-radius:26px;padding:18px;box-shadow:0 8px 24px rgba(11,45,135,.08)}
+.wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:-40px;position:relative;z-index:2}
+.wd{background:var(--panel);border:0;border-radius:22px;padding:12px 6px;text-align:center;cursor:pointer;box-shadow:0 8px 22px rgba(11,45,135,.12);color:var(--ink)}
+.wd span{display:block;font-size:13px;color:var(--soft)}.wd b{display:block;font-size:28px;font-weight:700;line-height:1.15}
+.wd i{display:flex;gap:4px;justify-content:center;margin-top:6px;min-height:8px}.wd i u{width:8px;height:8px;border-radius:50%;display:block}
+.wd.sel{background:var(--lime);outline:3px solid var(--navy);color:#0b2d87}.wd.sel span{color:#22420a}
+.wd:hover{transform:translateY(-2px)}
+.todayS{min-width:0}
+.dayp{margin:0;padding:0;border:0}
+.dayp .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dayp h2{font-size:26px;font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:14px}
+.pc{display:flex;flex-direction:column;background:var(--panel);border:0;border-radius:24px;overflow:hidden;padding:0;cursor:pointer;text-align:left;box-shadow:0 6px 18px rgba(11,45,135,.09);color:var(--ink);transition:transform .15s}
+.pc:hover{transform:translateY(-3px)}
+.pc .im{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:var(--lb)}
+.pc .ph{width:100%;aspect-ratio:4/5;display:grid;place-items:center;font-weight:700;font-size:18px}
+.pc .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.pc .t{font-weight:700;font-size:16px;line-height:1.2}
+.pc .row{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--soft);margin-top:2px}
+.pc .gtag{margin-top:0}
+.side{display:grid;gap:16px}
+.gcard h2{font-size:22px;font-weight:700;margin-bottom:10px}
+.gm{display:flex;gap:12px;align-items:center}.gm img{width:84px;height:84px;border-radius:18px;object-fit:cover;background:var(--lb);flex:none}
+.gm b{font-size:19px;display:block;line-height:1.2}.gm span{font-size:13px;color:var(--soft)}
+.gcard .glink{margin:12px 0 0}
+.kcard{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}
+.kcard b{display:block;font-size:30px;font-weight:700;line-height:1.1}.kcard small{font-size:12px;color:var(--soft)}
+.next h2{font-size:22px;font-weight:700}
+.monthS{grid-column:1/-1}
+.day{min-height:132px}
+@media(max-width:1020px){main{grid-template-columns:1fr}.chars{display:none}.hi{max-width:100%}.wk{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto}}
+@media(max-width:700px){.wk{display:flex;overflow-x:auto;padding-bottom:4px}.wd{flex:0 0 74px}.pgrid{grid-template-columns:repeat(2,1fr);gap:10px}.top{border-radius:0 0 28px 28px}.tttl{display:none}}
+</style>
 <main>
-  <section class="card" aria-label="Month calendar">
+  <div class="wk" id="wk" role="group" aria-label="This week"></div>
+  <section class="todayS" aria-label="Day plan">
+    <div class="dayp" id="dayp" aria-live="polite"></div>
+  </section>
+  <aside class="side" aria-label="Today's game and numbers">
+    <div class="card gcard" id="gToday"></div>
+    <div class="card kcard"><div><b id="kToday">–</b><small>today</small></div><div><b id="kWeek">–</b><small>week ready</small></div><div><b id="kPosted">–</b><small>posted</small></div></div>
+    <div class="card next"><h2>Coming up</h2><p class="muted" style="font-size:14px;margin:2px 0 0">Tomorrow and the day after.</p><div class="list" id="next7"></div></div>
+  </aside>
+  <section class="card monthS" aria-label="Month calendar">
     <div class="ctool">
       <button class="btn sm" id="mPrev" aria-label="Previous month">‹</button>
       <h2 id="mLabel"></h2>
@@ -544,14 +602,8 @@ main{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;displ
       </div>
     </div>
     <div class="cal" id="cal"><p class="muted" id="loading" style="grid-column:1/-1">Loading the calendar…</p></div>
-    <p class="muted" style="font-size:13px;margin:10px 2px 0">Tap a date to see everything to post that day, below.</p>
-    <div class="dayp" id="dayp" aria-live="polite"></div>
+    <p class="muted" style="font-size:13px;margin:10px 2px 0">Tap a date to see its plan at the top.</p>
   </section>
-  <aside class="card next" aria-label="Coming up">
-    <h2>Coming up</h2>
-    <p class="muted" style="font-size:14px;margin:4px 0 0">Today and the next 6 days, in posting order.</p>
-    <div class="list" id="next7"></div>
-  </aside>
 </main>
 
 <style>
@@ -656,11 +708,11 @@ function render() {
     h += `<div class="day${d.getMonth() !== m-1 ? " out" : ""}${k === today() ? " td" : ""}${k === sel ? " sel" : ""}" data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmtDate(k))}, ${L.length} items"><div class="dn"><span>${d.getDate()}</span><em title="${esc(theme)}">${esc(theme)}</em></div>${th ? `<img class="dthumb" src="${esc(th.image)}" alt="" loading="lazy">` : ""}${L.map(p => `<button type="button" class="chipp f-${esc(p.format)}" data-pid="${esc(p.id)}" title="${esc(t12(p.time))} · ${esc(p.format)} · ${esc(p.title)} · ${esc(p.status)}"><b style="background:${(SM[p.status]||SM["To design"]).k === "Posted" ? "#0b2d87" : (p.status === "Approved" ? "#7fb52e" : p.status === "Designed" ? "#4f7dff" : p.status === "Needs footage" ? "#e0a800" : "#b5c2dc")}"></b><span>${esc(p.title)}</span></button>`).join("")}</div>`;
   }
   $("cal").innerHTML = h;
-  renderDay();
-  const t = today(), end = addDays(t, 6), soon = posts.filter(p => p.date >= t && p.date <= end && shown(p)).sort(sortT);
+  renderDay(); renderWeek(); renderGame(); hello();
+  const t = today(), end = addDays(t, 6), soon = posts.filter(p => p.date > t && p.date <= addDays(t, 2) && shown(p)).sort(sortT);
   let last = "";
   $("next7").innerHTML = soon.length ? soon.map(p => { const hd = p.date !== last ? `<div class="dh">${p.date === t ? "Today" : esc(fmtDate(p.date))}</div>` : ""; last = p.date;
-    return hd + `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><div class="t">${esc(p.title)}</div><div class="d">${esc(t12(p.time))} · ${esc(p.format)}</div></div><div class="r">${pill(p.status)}</div></button>`; }).join("") : `<p class="muted">Nothing planned for the next 7 days.</p>`;
+    return hd + `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><div class="t">${esc(p.title)}</div><div class="d">${esc(t12(p.time))} · ${esc(p.format)}</div></div><div class="r">${pill(p.status)}</div></button>`; }).join("") : `<p class="muted">Nothing planned for the next 2 days.</p>`;
   const tw = posts.filter(p => p.date >= t && p.date <= end);
   $("kToday").textContent = posts.filter(p => p.date === t).length;
   $("kWeek").textContent = `${tw.filter(p => ["Designed","Approved","Posted"].includes(p.status)).length}/${tw.length}`;
@@ -673,7 +725,7 @@ function renderDay() {
   const names = {Post:["post","posts"], Carousel:["carousel","carousels"], Story:["story","stories"], Reel:["reel","reels"], Game:["game","games"]};
   const sum = Object.keys(names).map(f => { const n = L.filter(p => p.format === f).length; return n ? `${n} ${names[f][n === 1 ? 0 : 1]}` : ""; }).filter(Boolean).join(" · ");
   $("dayp").innerHTML = `<div class="hd"><h2>${esc(title)}</h2><button type="button" class="btn sm" data-add="${esc(sel)}">+ Add to this day</button></div>` +
-    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="dgrid">${L.map(p => `<button type="button" class="li" data-pid="${esc(p.id)}">${p.image ? `<img class="lthumb" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="lph f-${esc(p.format)}">${esc(p.format)}</span>`}<div><span class="pill f-${esc(p.format)}">${esc(p.format)}</span><div class="t" style="margin-top:4px">${esc(p.title)}</div><div class="d">${esc(t12(p.time))}</div>${gameFor(p) ? `<div class="gtag">🎮 ${esc(gameFor(p).short)}</div>` : ""}<div style="margin-top:4px">${pill(p.status)}</div></div></button>`).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
+    (L.length ? `<p class="muted" style="font-size:14px;margin:4px 0 0">${sum}. ${left ? `${left} left to post.` : "All posted 🎉"}</p><div class="pgrid">${L.map(p => { const g = gameFor(p); return `<button type="button" class="pc" data-pid="${esc(p.id)}">${p.image ? `<img class="im" src="${esc(p.image)}" alt="" loading="lazy">` : `<span class="ph f-${esc(p.format)}">${esc(p.format)}</span>`}<span class="bd"><span><span class="pill f-${esc(p.format)}">${p.format === "Game" ? "🎮 " : ""}${esc(p.format)}</span></span><span class="t">${esc(p.title)}</span>${g ? `<span class="gtag">🎮 ${esc(g.short)}</span>` : ""}<span class="row"><span>${esc(t12(p.time))}</span>${pill(p.status)}</span></span></button>`; }).join("")}</div>` : `<p class="muted">Nothing planned for this day yet.</p>`);
 }
 function pick(k) { sel = k; render(); $("dayp").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block:"nearest"}); }
 
@@ -775,6 +827,33 @@ ${up || "(nothing planned)"}`; };
   inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(inp.value); } });
   $("ckS").addEventListener("click", e => { const b = e.target.closest("button"); if (b) ask(b.textContent); });
 }
+
+let lcNm = "";
+addEventListener("lc-me", e => { lcNm = (e.detail && e.detail.name) || ""; hello(); });
+function hello() {
+  const n = lcNm || ((document.getElementById("lcName") || {}).textContent || "").trim();
+  const h = +new Intl.DateTimeFormat("en-GB", {hour:"numeric", hour12:false, timeZone:"Asia/Kolkata"}).format(new Date());
+  $("hiT").textContent = `${h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"}${n ? ", " + n : ""} 👋`;
+  const t = today(), L = posts.filter(p => p.date === t), left = L.filter(p => p.status !== "Posted").length, end = addDays(t, 6), tw = posts.filter(p => p.date >= t && p.date <= end);
+  $("hiS").textContent = !posts.length ? "Loading today's plan…" : `${left ? left + (left === 1 ? " thing" : " things") + " left to post today" : "Everything for today is posted 🎉"} · this week is ${tw.filter(p => ["Designed","Approved","Posted"].includes(p.status)).length}/${tw.length} ready`;
+}
+const FCOL = {Post:"#b6dd73", Carousel:"#ff9cc2", Story:"#10b981", Reel:"#7aa2ff", Game:"#f1c94b"};
+function renderWeek() {
+  const t = today(); let h = "";
+  for (let i = 0; i < 7; i++) { const k = addDays(t, i), L = posts.filter(p => p.date === k && shown(p)).sort(sortT), [y, m, d] = k.split("-").map(Number), dt = new Date(y, m - 1, d);
+    const lab = i === 0 ? "Today" : (L.length ? `${L.length} item${L.length === 1 ? "" : "s"}` : "Free");
+    h += `<button type="button" class="wd${k === sel ? " sel" : ""}" data-day="${k}" aria-label="${esc(fmtDate(k))}, ${L.length} items"><span>${dt.toLocaleDateString("en-IN", {weekday:"short"})}</span><b>${d}</b><span>${lab}</span><i>${L.slice(0, 6).map(p => `<u style="background:${FCOL[p.format] || "#b6dd73"}"></u>`).join("")}</i></button>`; }
+  $("wk").innerHTML = h;
+}
+function renderGame() {
+  const t = today(), i = LCG.findLastIndex ? LCG.findLastIndex(x => x[0] <= t) : LCG.map(x => x[0] <= t).lastIndexOf(true);
+  const g = LCG[Math.max(0, i)], nx = LCG[i + 1], url = "https://" + GBASE + g[2];
+  const gp = posts.find(p => p.image && (p.format === "Game" || p.pillar === "Game") && gameFor(p) && gameFor(p).name === g[1]);
+  let left = "";
+  if (nx) { const ms = new Date(nx[0] + "T00:00:00+05:30") - new Date(); if (ms > 0) { const dd = Math.floor(ms / 864e5), hh = Math.floor(ms % 864e5 / 36e5); left = `Live · ends in ${dd ? dd + "d " : ""}${hh}h`; } }
+  $("gToday").innerHTML = `<h2>🎮 Today's game</h2><div class="gm"><img src="${esc(gp ? gp.image : "cookie.webp")}" alt=""><div><b>${esc(g[1])}</b><span>${esc(left || "Live now")}</span></div></div><div class="glink"><a class="u" href="${esc(url)}" target="_blank" rel="noopener">${esc(GBASE + g[2])}</a><button type="button" class="btn sm" data-copy="${esc(url)}">Copy link</button><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Play ↗</a></div>`;
+}
+try { new MutationObserver(hello).observe(document.getElementById("lcName"), {childList:true, characterData:true, subtree:true}); } catch (e) {}
 $("mPrev").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m-2, 1)).slice(0,7); render(); };
 $("mNext").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m, 1)).slice(0,7); render(); };
 $("mToday").onclick = () => { calM = today().slice(0,7); pick(today()); };
