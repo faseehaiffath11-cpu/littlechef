@@ -231,7 +231,8 @@ $g("lcOut").onclick = () => signOut(auth);
 window.LCAUTH = {
   signOut: () => signOut(auth),
   openUsers: () => $g("lcUsersBtn").click(),
-  gamesKey: async () => { try { const d = await getDoc(doc(fs, "config", "games")); return d.exists() ? d.data().key : ""; } catch (e) { return ""; } }
+  gamesKey: async () => { try { const d = await getDoc(doc(fs, "config", "games")); return d.exists() ? d.data().key : ""; } catch (e) { return ""; } },
+  saveGamesKey: k => setDoc(doc(fs, "config", "games"), { key: k, updatedAt: new Date().toISOString() })
 };
 
 
@@ -284,9 +285,7 @@ $g("lcUForm").onsubmit = async e => {
 #lcTabs button.on{background:var(--lime);border-color:var(--lime2);color:#0b2d87}
 #lcTabs .sp{flex:1}
 #lcTabs .who{color:#cdeefb;font-size:14px}
-#lcGamesPane{padding:14px clamp(12px,3vw,32px) 24px}
-#lcGamesPane iframe{width:100%;height:calc(100vh - 100px);min-height:700px;border:0;border-radius:24px;background:#fff;display:block}
-#lcGamesPane[hidden],#lcTabs [hidden]{display:none!important}
+#lcTabs [hidden]{display:none!important}
 html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{display:none!important}
 </style>
 <nav id="lcTabs" aria-label="Dashboard sections">
@@ -297,7 +296,93 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
   <span class="sp"></span><span class="who" id="tabWho"></span>
   <button type="button" id="tabOut">Log out</button>
 </nav>
-<div id="lcGamesPane" hidden><iframe id="lcGamesFrame" title="Games admin"></iframe></div>
+
+<style>
+#lcGamesPane{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px}
+#lcGamesPane[hidden]{display:none!important}
+#lcGamesPane .gtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#lcGamesPane .gtop h2{font-size:26px;margin:0 auto 0 0}
+#lcGamesPane select,#lcGamesPane input[type=date]{width:auto;min-height:42px}
+#lcGamesPane .gk{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+#lcGamesPane .gk .card{padding:16px}
+#lcGamesPane .gk b{display:block;font-size:30px;line-height:1.1}
+#lcGamesPane .gk small{color:var(--soft);font-size:14px}
+#lcGamesPane .g2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+@media(max-width:860px){#lcGamesPane .g2c{grid-template-columns:1fr}}
+#lcGamesPane table{width:100%;border-collapse:collapse;font-size:15px}
+#lcGamesPane th{text-align:left;color:var(--soft);font-weight:600;font-size:13px;padding:6px 8px;border-bottom:2px solid var(--line)}
+#lcGamesPane td{padding:8px;border-bottom:1px solid var(--line)}
+#lcGamesPane td a{color:var(--blue);font-weight:600;text-decoration:none}
+#lcGamesPane .rk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel2);font-weight:700}
+#lcGamesPane tr:nth-child(1) .rk{background:#ffd54a}#lcGamesPane tr:nth-child(2) .rk{background:#dfe6f0}#lcGamesPane tr:nth-child(3) .rk{background:#f3c49b}
+#lcGamesPane .gmsg{padding:14px 16px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);margin-bottom:14px}
+#lcGamesPane .gmsg form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#lcGamesPane .gmsg input{width:auto;min-width:160px}
+#lcGamesPane .tw{max-height:520px;overflow:auto}
+</style>
+<div id="lcGamesPane" hidden>
+  <div class="gtop">
+    <h2 id="gpTitle">Games</h2>
+    <select id="gpGame" aria-label="Game"></select>
+    <input type="date" id="gpDay" aria-label="Day">
+    <button class="btn sm" type="button" id="gpRefresh">↻ Refresh</button>
+    <a class="btn sm" id="gpFull" href="https://littlechefgames.netlify.app/admin" target="_blank" rel="noopener">Full games tools ↗</a>
+  </div>
+  <div id="gpMsg"></div>
+  <div class="gk">
+    <div class="card"><b id="gpPlayers">–</b><small>Instagram IDs played</small></div>
+    <div class="card"><b id="gpPlays">–</b><small>games played</small></div>
+    <div class="card"><b id="gpTop">–</b><small>top score</small></div>
+    <div class="card"><b id="gpRun" style="font-size:18px">–</b><small>game runs</small></div>
+  </div>
+  <div class="g2c">
+    <section class="card"><h3 style="margin:0 0 8px">🏆 Top chefs</h3><div class="tw"><table><thead><tr><th>#</th><th>Instagram</th><th>Score</th><th>Time</th></tr></thead><tbody id="gpBoard"></tbody></table></div></section>
+    <section class="card"><h3 style="margin:0 0 8px">👥 Everyone who played</h3><div class="tw"><table><thead><tr><th>Instagram</th><th>Plays</th><th>Best</th><th>Follows</th><th>First</th><th>Last</th></tr></thead><tbody id="gpPl"></tbody></table></div></section>
+  </div>
+</div>
+<script src="https://littlechefgames.netlify.app/games.js"></script>
+<script src="https://littlechefgames.netlify.app/lc.js"></script>
+<script>
+(function(){
+  const $p=id=>document.getElementById(id), e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  let key="", me=null, loaded=false;
+  const ok=()=>window.LC&&window.LC_GAMES;
+  const fmt=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
+  function fillGames(){
+    if(!ok()){$p("gpMsg").innerHTML='<div class="gmsg">The games site isn\'t reachable right now, so game data can\'t load.</div>';return false}
+    const all=LC_GAMES.slice().reverse(), t=LC.today(), cur=LC.gameFor(t);
+    $p("gpGame").innerHTML=all.filter(x=>x.date<=t).map(x=>`<option value="${e(x.id)}|${e(x.date)}" ${cur&&x.id===cur.id&&x.date===cur.date?"selected":""}>${e(x.title)}${cur&&x.id===cur.id?" · now":""}</option>`).join("");
+    $p("gpDay").value=t; return true;
+  }
+  const upTo=(id,date)=>{const l=LC.round(date,id).last,t=LC.today();return l<t?l:t};
+  async function load(){
+    if(!ok())return; const [id,date]=$p("gpGame").value.split("|"); if(!id)return;
+    const g=LC_GAMES.find(x=>x.id===id&&x.date===date), r=LC.round(date,id), day=$p("gpDay").value||upTo(id,date);
+    $p("gpTitle").textContent=g?g.title:"Games"; $p("gpRun").textContent=fmt(r.start)+" – "+fmt(r.last);
+    $p("gpBoard").innerHTML='<tr><td colspan="4">Loading…</td></tr>'; $p("gpPl").innerHTML='<tr><td colspan="6">Loading…</td></tr>';
+    const [st,lb,pl]=await Promise.all([LC.stats(day,id),LC.leaderboard(day,id,25,key),LC.players(day,id,key)]);
+    $p("gpPlayers").textContent=st.ok?st.players:"–"; $p("gpPlays").textContent=st.ok?st.plays:"–";
+    const top=lb.ok?lb.top:[]; $p("gpTop").textContent=top[0]?top[0].score:"–";
+    const ig=h=>`<a href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener">@${e(h)}</a>`;
+    $p("gpBoard").innerHTML=lb.ok?(top.length?top.map(x=>`<tr><td><span class="rk">${x.rank}</span></td><td>${ig(x.handle)}</td><td><b>${e(x.score)}</b> ${e(g?g.unit:"")}</td><td>${e(x.time)}</td></tr>`).join(""):'<tr><td colspan="4">No scores yet.</td></tr>'):'<tr><td colspan="4">Locked — games PIN needed.</td></tr>';
+    const P=pl.ok?pl.players:[];
+    $p("gpPl").innerHTML=pl.ok?(P.length?P.map(x=>`<tr><td>${ig(x.handle)}</td><td>${e(x.plays)}</td><td>${x.best===null?"–":e(x.best)}</td><td>${x.follows?"✓":""}</td><td>${e(x.first)}</td><td>${e(x.last)}</td></tr>`).join(""):'<tr><td colspan="6">Nobody has played yet.</td></tr>'):'<tr><td colspan="6">Locked — games PIN needed.</td></tr>';
+  }
+  function keyMsg(){
+    if(key){$p("gpMsg").innerHTML="";return}
+    if(me&&me.users){$p("gpMsg").innerHTML='<div class="gmsg"><b>One-time step:</b> save the games PIN here once. After that nobody needs it again.<form id="gpKF"><input id="gpK" type="password" inputmode="numeric" maxlength="12" placeholder="Games PIN" aria-label="Games PIN"><button class="btn pri" type="submit">Save</button><span id="gpKE" style="color:#c62828;align-self:center"></span></form></div>';
+      $p("gpKF").onsubmit=async ev=>{ev.preventDefault();const k=$p("gpK").value.trim();if(!k){$p("gpKE").textContent="Enter the PIN first.";return}
+        const test=await LC.players(LC.today(),"",k); if(!test.ok){$p("gpKE").textContent="That PIN isn't right.";return}
+        try{await LCAUTH.saveGamesKey(k);key=k;keyMsg();load()}catch(x){$p("gpKE").textContent="Couldn't save."}}}
+    else $p("gpMsg").innerHTML='<div class="gmsg">Ask the admin to open Games once and save the games PIN.</div>';
+  }
+  window.addEventListener("lc-me",async ev=>{me=ev.detail; $p("gpFull").href="https://littlechefgames.netlify.app/"+(/^mohddis$/i.test(me.name.trim())?"mohddis":"admin");
+    if(!loaded&&me.games&&window.LCAUTH){loaded=true;key=await LCAUTH.gamesKey();}});
+  window.LCGAMES={open:async()=>{if(!$p("gpGame").options.length&&!fillGames())return; if(!key&&window.LCAUTH)key=await LCAUTH.gamesKey(); keyMsg(); load()}};
+  $p("gpGame").onchange=()=>{const[id,date]=$p("gpGame").value.split("|");$p("gpDay").value=upTo(id,date);load()};
+  $p("gpDay").onchange=load; $p("gpRefresh").onclick=load;
+})();
+</script>
 <script>
 (function(){
   const $t=id=>document.getElementById(id); let me=null;
@@ -307,7 +392,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
     document.querySelectorAll("#lcTabs [data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
     document.documentElement.classList.toggle("lc-tab-games",t==="games");
     $t("lcGamesPane").hidden=t!=="games";
-    if(t==="games"){const f=$t("lcGamesFrame");if(!f.src)f.src="https://littlechefgames.netlify.app/"+(me&&/^mohddis$/i.test(me.name.trim())?"mohddis":"admin")}
+    if(t==="games"&&window.LCGAMES)LCGAMES.open();
     window.scrollTo(0,0);
   }
   $t("lcTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)show(b.dataset.tab)});
