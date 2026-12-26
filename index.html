@@ -232,7 +232,8 @@ window.LCAUTH = {
   signOut: () => signOut(auth),
   openUsers: () => $g("lcUsersBtn").click(),
   gamesKey: async () => { try { const d = await getDoc(doc(fs, "config", "games")); return d.exists() ? d.data().key : ""; } catch (e) { return ""; } },
-  saveGamesKey: k => setDoc(doc(fs, "config", "games"), { key: k, updatedAt: new Date().toISOString() })
+  saveGamesKey: k => setDoc(doc(fs, "config", "games"), { key: k, updatedAt: new Date().toISOString() }),
+  idToken: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.resolve(null)
 };
 
 
@@ -1024,7 +1025,8 @@ async function igPrep(p) { igFor = p.id; igFiles = null; const us = igUrls(p); i
 function igBar(p) {
   if (!p || !igUrls(p).length) return `<div class="igbar"><b>📲 Post to Instagram</b><small>Add the design first, then you can post it from here.</small></div>`;
   const what = p.format === "Story" || (p.format === "Game" && !p.slides?.length) ? "story" : p.format === "Reel" ? "reel" : p.format === "Carousel" ? "carousel" : "post";
-  return `<div class="igbar"><button type="button" class="btn ig" id="igGo">📲 Post to Instagram</button><a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Open our Instagram ↗</a><small>One tap copies the caption${gameFor(p) ? " and game link" : ""} and sends the ${what} ${igUrls(p).length > 1 ? `(${igUrls(p).length} slides) ` : ""}to Instagram. Then mark it posted.</small></div><div id="igHelp"></div>`;
+  const auto = !!(window.LC_POST_URL && window.LCAUTH && LCAUTH.idToken && p.status !== "Posted");
+  return `<div class="igbar">${auto ? `<button type="button" class="btn ig" id="igNow">🚀 Post now</button><button type="button" class="btn sm" id="igGo">📤 Share manually</button>` : `<button type="button" class="btn ig" id="igGo">📲 Post to Instagram</button>`}<a class="btn sm" href="https://www.instagram.com/littlechefbypistahouse/" target="_blank" rel="noopener">Open our Instagram ↗</a><small>One tap copies the caption${gameFor(p) ? " and game link" : ""} and sends the ${what} ${igUrls(p).length > 1 ? `(${igUrls(p).length} slides) ` : ""}to Instagram. Then mark it posted.</small></div><div id="igHelp"></div>`;
 }
 async function igGo() { const p = igP; if (!p) return; const txt = igText(p);
   try { await navigator.clipboard.writeText(txt); } catch (e) {}
@@ -1050,6 +1052,22 @@ function igHelp(p, how, what) { const g = gameFor(p);
   const h = document.getElementById("igHelp"); if (h) h.innerHTML = `<div class="igsteps">✅ Caption${g ? " and game link" : ""} copied.<ol>${steps.map(x => `<li>${x}</li>`).join("")}</ol></div>`;
 }
 document.addEventListener("click", e => { if (e.target.closest("#igGo")) { e.preventDefault(); igGo(); } });
+window.LC_POST_URL = "";
+const igKind = p => { const sl = slidesOf(p); if (p.format === "Story" || p.format === "Game") return "story"; if (p.video) return "reel"; if (sl.length > 1) return "carousel"; return "post"; };
+document.addEventListener("click", async e => {
+  if (e.target.closest("#igNow")) { const p = igP; if (!p) return; const k = igKind(p), g = gameFor(p), h = document.getElementById("igHelp");
+    h.innerHTML = `<div class="igsteps"><b>Post this ${k} to @littlechefbypistahouse now?</b> It goes live for everyone straight away.${k === "story" && g ? `<br><small>Instagram doesn't let apps add link stickers to stories. If you need the game link sticker, use Share manually.</small>` : ""}<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn pri sm" id="igYes">Yes, post now</button><button type="button" class="btn sm" id="igNo">Cancel</button></div></div>`; return; }
+  if (e.target.closest("#igNo")) { const h = document.getElementById("igHelp"); if (h) h.innerHTML = ""; return; }
+  if (e.target.closest("#igYes")) { const p = igP; if (!p) return; const h = document.getElementById("igHelp"), k = igKind(p);
+    h.innerHTML = `<div class="igsteps">⏳ Posting to Instagram… ${k === "reel" || p.video ? "Reels take a minute or two." : ""} Keep this open.</div>`;
+    try { const tok = await LCAUTH.idToken(); const media = igUrls(p).map(u => new URL(u, location.href).href);
+      const r = await fetch(window.LC_POST_URL, {method: "POST", body: JSON.stringify({idToken: tok, kind: k, media, caption: igText(p)})});
+      const j = await r.json(); if (!j.ok) throw new Error(j.error || "Couldn't post");
+      try { await db.doc("posts/" + p.id).update({status: "Posted", link: j.link || "", updatedAt: new Date().toISOString()}); } catch (x) {}
+      const h2 = document.getElementById("igHelp"); if (h2) h2.innerHTML = `<div class="igsteps">🎉 Posted on Instagram! ${/^https:\/\//.test(j.link || "") ? `<a href="${esc(j.link)}" target="_blank" rel="noopener">View it ↗</a>` : ""}</div>`; toast("Posted on Instagram 🎉");
+    } catch (err) { const h2 = document.getElementById("igHelp"); if (h2) h2.innerHTML = `<div class="igsteps">⚠️ Not posted: ${esc(err.message || String(err))}</div>`; } }
+});
+
 $("mPrev").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m-2, 1)).slice(0,7); render(); };
 $("mNext").onclick = () => { const [y,m] = calM.split("-").map(Number); calM = ymd(new Date(y, m, 1)).slice(0,7); render(); };
 $("mToday").onclick = () => { calM = today().slice(0,7); pick(today()); };
