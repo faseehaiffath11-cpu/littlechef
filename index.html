@@ -297,90 +297,157 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
   <button type="button" id="tabOut">Log out</button>
 </nav>
 
+
 <style>
 #lcGamesPane{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px}
-#lcGamesPane[hidden]{display:none!important}
+#lcGamesPane[hidden],#lcGamesPane [hidden]{display:none!important}
+#lcGamesPane .gsub{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+#lcGamesPane .gsub button{min-height:40px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:600;cursor:pointer;color:var(--ink)}
+#lcGamesPane .gsub button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 #lcGamesPane .gtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-#lcGamesPane .gtop h2{font-size:26px;margin:0 auto 0 0}
 #lcGamesPane select,#lcGamesPane input[type=date]{width:auto;min-height:42px}
-#lcGamesPane .gk{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
+#lcGamesPane .hero{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#0b2d87,#1144b3);color:#fff;border-radius:26px;padding:22px 26px;margin-bottom:14px;position:relative;overflow:hidden}
+#lcGamesPane .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.08) 3px,transparent 3.6px);background-size:36px 36px}
+#lcGamesPane .hero>*{position:relative}
+#lcGamesPane .hero h2{font-size:28px;margin:0 0 4px;color:#fff}
+#lcGamesPane .hero p{margin:0 0 10px;color:#cdeefb}
+#lcGamesPane .hero .chips{display:flex;gap:8px;flex-wrap:wrap}
+#lcGamesPane .hero .chip{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+#lcGamesPane .hero .art{margin-left:auto;display:flex;align-items:flex-end}
+#lcGamesPane .hero .art img{height:110px}
+#lcGamesPane .gk{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
 #lcGamesPane .gk .card{padding:16px}
 #lcGamesPane .gk b{display:block;font-size:30px;line-height:1.1}
 #lcGamesPane .gk small{color:var(--soft);font-size:14px}
-#lcGamesPane .g2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
-@media(max-width:860px){#lcGamesPane .g2c{grid-template-columns:1fr}}
+#lcGamesPane .g2c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:860px){#lcGamesPane .g2c{grid-template-columns:1fr}#lcGamesPane .hero .art{display:none}}
+#lcGamesPane h3{margin:0 0 4px}
+#lcGamesPane .sub{color:var(--soft);font-size:13px;margin:0 0 10px}
+#lcGamesPane .pod{display:flex;align-items:flex-end;justify-content:center;gap:14px;height:270px;padding-top:34px}
+#lcGamesPane .pod .p{display:flex;flex-direction:column;align-items:center;gap:6px;width:30%}
+#lcGamesPane .pod .av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;background:var(--lime);color:#0b2d87;border:4px solid #fff;box-shadow:0 6px 16px rgba(11,45,135,.18)}
+#lcGamesPane .pod .nm{font-weight:600;font-size:14px;text-align:center;word-break:break-all}
+#lcGamesPane .pod .bar{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-weight:700;font-size:26px;color:#0b2d87}
+#lcGamesPane .race div{display:grid;grid-template-columns:110px 1fr 60px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+#lcGamesPane .race i{display:block;height:14px;border-radius:999px;background:linear-gradient(90deg,#b6dd73,#1144b3)}
+#lcGamesPane .hours{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px}
+#lcGamesPane .hours div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--soft)}
+#lcGamesPane .hours i{display:block;width:100%;border-radius:6px 6px 0 0;background:#7aa2ff;min-height:2px}
 #lcGamesPane table{width:100%;border-collapse:collapse;font-size:15px}
 #lcGamesPane th{text-align:left;color:var(--soft);font-weight:600;font-size:13px;padding:6px 8px;border-bottom:2px solid var(--line)}
 #lcGamesPane td{padding:8px;border-bottom:1px solid var(--line)}
 #lcGamesPane td a{color:var(--blue);font-weight:600;text-decoration:none}
 #lcGamesPane .rk{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel2);font-weight:700}
-#lcGamesPane tr:nth-child(1) .rk{background:#ffd54a}#lcGamesPane tr:nth-child(2) .rk{background:#dfe6f0}#lcGamesPane tr:nth-child(3) .rk{background:#f3c49b}
-#lcGamesPane .gmsg{padding:14px 16px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);margin-bottom:14px}
-#lcGamesPane .gmsg form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-#lcGamesPane .gmsg input{width:auto;min-width:160px}
-#lcGamesPane .tw{max-height:520px;overflow:auto}
+#lcGamesPane .tw{max-height:460px;overflow:auto}
+#lcGamesPane .gmsg{padding:12px 16px;border-radius:16px;background:var(--panel2);border:2px dashed var(--line);margin-bottom:14px;font-size:15px}
+#lcGamesPane .glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+#lcGamesPane .gc{background:var(--panel);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+#lcGamesPane .gc.live{border-color:var(--lime2);box-shadow:0 0 0 4px rgba(182,221,115,.35)}
+#lcGamesPane .gc .th{aspect-ratio:16/9;background:#cdeefb center/cover no-repeat;display:grid;place-items:center;font-size:54px}
+#lcGamesPane .gc .bd{padding:14px;display:grid;gap:6px;flex:1}
+#lcGamesPane .gc h4{margin:0;font-size:19px}
+#lcGamesPane .gc p{margin:0;color:var(--soft);font-size:14px}
+#lcGamesPane .st{justify-self:start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel2)}
+#lcGamesPane .st.live{background:var(--lime);color:#0b2d87}#lcGamesPane .st.next{background:#dbe6ff;color:#1144b3}
+#lcGamesPane .gc .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+#lcGamesPane .gc .meta b{color:var(--ink)}
+#lcGamesPane .gc .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px}
 </style>
 <div id="lcGamesPane" hidden>
-  <div class="gtop">
-    <h2 id="gpTitle">Games</h2>
-    <select id="gpGame" aria-label="Game"></select>
-    <input type="date" id="gpDay" aria-label="Day">
-    <button class="btn sm" type="button" id="gpRefresh">↻ Refresh</button>
-    <a class="btn sm" id="gpFull" href="https://littlechefgames.netlify.app/admin" target="_blank" rel="noopener">Full games tools ↗</a>
-  </div>
+  <div class="gsub"><button type="button" data-gv="dash" class="on">📊 Dashboard</button><button type="button" data-gv="all">🎮 All games</button>
+    <a class="btn sm" id="gpHub" href="https://littlechefgames.netlify.app/" target="_blank" rel="noopener" style="margin-left:auto">Open game site ↗</a></div>
   <div id="gpMsg"></div>
-  <div class="gk">
-    <div class="card"><b id="gpPlayers">–</b><small>Instagram IDs played</small></div>
-    <div class="card"><b id="gpPlays">–</b><small>games played</small></div>
-    <div class="card"><b id="gpTop">–</b><small>top score</small></div>
-    <div class="card"><b id="gpRun" style="font-size:18px">–</b><small>game runs</small></div>
+  <div id="gvDash">
+    <div class="gtop"><select id="gpGame" aria-label="Game"></select><input type="date" id="gpDay" aria-label="Day"><button class="btn sm" type="button" id="gpRefresh">↻ Refresh</button></div>
+    <section class="hero"><div><h2 id="gpHello">Hello 👋</h2><p id="gpHeroT">Here's how the current game is doing.</p><div class="chips"><span class="chip" id="gpChipG">🎮</span><span class="chip" id="gpChipC">⏰</span></div></div><div class="art" aria-hidden="true"><img src="boy.webp" alt=""><img src="cookie.webp" alt="" style="height:84px"></div></section>
+    <div class="gk">
+      <div class="card"><b id="gpPlayers">–</b><small>Instagram IDs played</small></div>
+      <div class="card"><b id="gpPlays">–</b><small>games played</small></div>
+      <div class="card"><b id="gpOnB">–</b><small>on the leaderboard</small></div>
+      <div class="card"><b id="gpTop">–</b><small>top score</small></div>
+    </div>
+    <div class="g2c">
+      <section class="card"><h3>🏆 Top chefs</h3><p class="sub">Best score per player. Ties go to whoever got there first.</p><div class="pod" id="gpPod"></div></section>
+      <section class="card"><h3>Score race</h3><p class="sub">Top 8 scores at a glance</p><div class="race" id="gpRace"></div><h3 style="margin-top:14px">When players joined</h3><p class="sub">New players by hour of the day</p><div class="hours" id="gpHours"></div></section>
+    </div>
+    <div class="g2c">
+      <section class="card"><h3>Leaderboard</h3><div class="tw"><table><thead><tr><th>#</th><th>Instagram</th><th>Score</th><th>Time</th></tr></thead><tbody id="gpBoard"></tbody></table></div></section>
+      <section class="card"><h3>Everyone who played</h3><div class="tw"><table><thead><tr><th>Instagram</th><th>Plays</th><th>Best</th><th>Follows</th><th>First</th><th>Last</th></tr></thead><tbody id="gpPl"></tbody></table></div></section>
+    </div>
   </div>
-  <div class="g2c">
-    <section class="card"><h3 style="margin:0 0 8px">🏆 Top chefs</h3><div class="tw"><table><thead><tr><th>#</th><th>Instagram</th><th>Score</th><th>Time</th></tr></thead><tbody id="gpBoard"></tbody></table></div></section>
-    <section class="card"><h3 style="margin:0 0 8px">👥 Everyone who played</h3><div class="tw"><table><thead><tr><th>Instagram</th><th>Plays</th><th>Best</th><th>Follows</th><th>First</th><th>Last</th></tr></thead><tbody id="gpPl"></tbody></table></div></section>
-  </div>
+  <div id="gvAll" hidden><div class="glist" id="gpList"></div></div>
 </div>
 <script src="https://littlechefgames.netlify.app/games.js"></script>
 <script src="https://littlechefgames.netlify.app/lc.js"></script>
 <script>
 (function(){
   const $p=id=>document.getElementById(id), e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-  let key="", me=null, loaded=false;
+  const SITE="https://littlechefgames.netlify.app/";
+  let key="", me=null, ready=false, info={};
   const ok=()=>window.LC&&window.LC_GAMES;
   const fmt=d=>{const[y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
+  const upTo=(id,date)=>{const l=LC.round(date,id).last,t=LC.today();return l<t?l:t};
+  const status=x=>{const t=LC.today(),r=LC.round(x.date,x.id);return x.date>t?"next":(r.last>=t?"live":"past")};
+  const greet=()=>{const h=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"numeric",hourCycle:"h23"}).format(new Date()));return h<12?"Good morning":h<17?"Good afternoon":"Good evening"};
+  const left=last=>{const end=new Date(last+"T23:59:59+05:30"),ms=end-Date.now();if(ms<=0)return"Board closed";const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return"Board closes in "+(d?d+"d ":"")+h+"h "+m+"m"};
+  const ig=h=>`<a href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener">@${e(h)}</a>`;
+  const thumb=x=>x.thumb?`style="background-image:url('${SITE+e(x.thumb)}')"`:"";
   function fillGames(){
     if(!ok()){$p("gpMsg").innerHTML='<div class="gmsg">The games site isn\'t reachable right now, so game data can\'t load.</div>';return false}
     const all=LC_GAMES.slice().reverse(), t=LC.today(), cur=LC.gameFor(t);
     $p("gpGame").innerHTML=all.filter(x=>x.date<=t).map(x=>`<option value="${e(x.id)}|${e(x.date)}" ${cur&&x.id===cur.id&&x.date===cur.date?"selected":""}>${e(x.title)}${cur&&x.id===cur.id?" · now":""}</option>`).join("");
     $p("gpDay").value=t; return true;
   }
-  const upTo=(id,date)=>{const l=LC.round(date,id).last,t=LC.today();return l<t?l:t};
   async function load(){
     if(!ok())return; const [id,date]=$p("gpGame").value.split("|"); if(!id)return;
-    const g=LC_GAMES.find(x=>x.id===id&&x.date===date), r=LC.round(date,id), day=$p("gpDay").value||upTo(id,date);
-    $p("gpTitle").textContent=g?g.title:"Games"; $p("gpRun").textContent=fmt(r.start)+" – "+fmt(r.last);
+    const g=LC_GAMES.find(x=>x.id===id&&x.date===date), r=LC.round(date,id), day=$p("gpDay").value||upTo(id,date), live=status(g)==="live";
+    $p("gpHello").textContent=`${greet()}, ${me?me.name:""} 👋`;
+    $p("gpHeroT").textContent=live?"Here's how the current game is doing. Each game runs for 2 days; the winner is decided when it ends.":`Results for ${g.title} (${fmt(r.start)} – ${fmt(r.last)}).`;
+    $p("gpChipG").textContent="🎮 "+g.title; $p("gpChipC").textContent="⏰ "+(live?left(r.last):"Ended "+fmt(r.last));
     $p("gpBoard").innerHTML='<tr><td colspan="4">Loading…</td></tr>'; $p("gpPl").innerHTML='<tr><td colspan="6">Loading…</td></tr>';
-    const [st,lb,pl]=await Promise.all([LC.stats(day,id),LC.leaderboard(day,id,25,key),LC.players(day,id,key)]);
+    const [st,lb,pl]=await Promise.all([LC.stats(day,id),LC.leaderboard(day,id,50,key),LC.players(day,id,key)]);
+    const top=lb.ok?lb.top:[], P=pl.ok?pl.players:[], locked=!lb.ok;
     $p("gpPlayers").textContent=st.ok?st.players:"–"; $p("gpPlays").textContent=st.ok?st.plays:"–";
-    const top=lb.ok?lb.top:[]; $p("gpTop").textContent=top[0]?top[0].score:"–";
-    const ig=h=>`<a href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener">@${e(h)}</a>`;
-    $p("gpBoard").innerHTML=lb.ok?(top.length?top.map(x=>`<tr><td><span class="rk">${x.rank}</span></td><td>${ig(x.handle)}</td><td><b>${e(x.score)}</b> ${e(g?g.unit:"")}</td><td>${e(x.time)}</td></tr>`).join(""):'<tr><td colspan="4">No scores yet.</td></tr>'):'<tr><td colspan="4">Locked — games PIN needed.</td></tr>';
-    const P=pl.ok?pl.players:[];
-    $p("gpPl").innerHTML=pl.ok?(P.length?P.map(x=>`<tr><td>${ig(x.handle)}</td><td>${e(x.plays)}</td><td>${x.best===null?"–":e(x.best)}</td><td>${x.follows?"✓":""}</td><td>${e(x.first)}</td><td>${e(x.last)}</td></tr>`).join(""):'<tr><td colspan="6">Nobody has played yet.</td></tr>'):'<tr><td colspan="6">Locked — games PIN needed.</td></tr>';
+    $p("gpOnB").textContent=locked?"–":top.length; $p("gpTop").textContent=top[0]?top[0].score:"–";
+    const pod=[top[1],top[0],top[2]], hgt=[150,190,120], col=["#dfe6f0","#d9f7a6","#cdeefb"], num=[2,1,3];
+    $p("gpPod").innerHTML=pod.map((x,i)=>`<div class="p">${i===1?'<span style="font-size:22px">👑</span>':''}<span class="av">${x?e(x.handle[0].toUpperCase()):"?"}</span><span class="nm">${x?"@"+e(x.handle):"Open spot"}</span><span style="font-size:13px;color:var(--soft)">${x?e(x.score):"–"}</span><div class="bar" style="height:${hgt[i]-70}px;background:${col[i]}">${num[i]}</div></div>`).join("");
+    const mx=top[0]?top[0].score:1;
+    $p("gpRace").innerHTML=top.length?top.slice(0,8).map(x=>`<div><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@${e(x.handle)}</span><i style="width:${Math.max(4,x.score/mx*100)}%"></i><b>${e(x.score)}</b></div>`).join(""):'<p class="sub">Scores will appear here once people play.</p>';
+    const hrs=new Array(24).fill(0); P.forEach(x=>{const m=String(x.first||"").match(/(\d+):\d+\s*(AM|PM)/i);if(m){let h=Number(m[1])%12;if(/pm/i.test(m[2]))h+=12;hrs[h]++}});
+    const hm=Math.max(1,...hrs), span=hrs.slice(8,24);
+    $p("gpHours").innerHTML=span.map((n,i)=>`<div><i style="height:${n/hm*110}px" title="${n} players"></i>${(i+8)%12||12}${i+8<12?"a":"p"}</div>`).join("");
+    $p("gpBoard").innerHTML=locked?'<tr><td colspan="4">The leaderboard is private — see the note at the top.</td></tr>':(top.length?top.map(x=>`<tr><td><span class="rk">${x.rank}</span></td><td>${ig(x.handle)}</td><td><b>${e(x.score)}</b> ${e(g.unit||"")}</td><td>${e(x.time)}</td></tr>`).join(""):'<tr><td colspan="4">No scores yet.</td></tr>');
+    $p("gpPl").innerHTML=!pl.ok?'<tr><td colspan="6">Private — see the note at the top.</td></tr>':(P.length?P.map(x=>`<tr><td>${ig(x.handle)}</td><td>${e(x.plays)}</td><td>${x.best===null?"–":e(x.best)}</td><td>${x.follows?"✓":""}</td><td>${e(x.first)}</td><td>${e(x.last)}</td></tr>`).join(""):'<tr><td colspan="6">Nobody has played yet.</td></tr>');
   }
-  function keyMsg(){
+  function renderList(){
+    if(!ok())return; const L={live:"Live now",next:"Coming up",past:"Past game"};
+    $p("gpList").innerHTML=LC_GAMES.slice().reverse().map(x=>{const s=status(x),r=LC.round(x.date,x.id),i=info[x.id+x.date],link=LC.gameLink?LC.gameLink(x.id):SITE+x.file;
+      return `<div class="gc ${s==="live"?"live":""}"><div class="th" ${thumb(x)}>${x.thumb?"":"🎮"}</div><div class="bd"><span class="st ${s}">${L[s]}</span><h4>${e(x.title)}</h4><p>${e(x.blurb||"")}</p><div class="meta"><span>Runs <b>${fmt(r.start)} – ${fmt(r.last)}</b></span>${s==="next"?"":`<span>Players <b>${i?i.players:"…"}</b></span><span>${s==="live"?"Leading":"Winner"} <b>${i&&i.top?"@"+e(i.top):"–"}</b></span>`}</div></div>
+      <div class="acts"><a class="btn sm pri" href="${e(link)}" target="_blank" rel="noopener">Play ↗</a><button class="btn sm" type="button" data-copy="${e(link)}">Copy link</button>${s==="next"?"":`<button class="btn sm" type="button" data-see="${e(x.id)}|${e(x.date)}">See scores</button>`}</div></div>`}).join("");
+  }
+  async function loadInfo(){
+    for(const x of LC_GAMES){if(status(x)==="next"||info[x.id+x.date])continue;const d=upTo(x.id,x.date);
+      const [st,lb]=await Promise.all([LC.stats(d,x.id),LC.leaderboard(d,x.id,1,key)]);
+      info[x.id+x.date]={players:st.ok?st.players:0,top:lb.ok&&lb.top[0]?lb.top[0].handle:""};renderList()}
+  }
+  function showSub(v){document.querySelectorAll("#lcGamesPane [data-gv]").forEach(b=>b.classList.toggle("on",b.dataset.gv===v));$p("gvDash").hidden=v!=="dash";$p("gvAll").hidden=v!=="all";if(v==="all"){renderList();loadInfo()}}
+  document.querySelector("#lcGamesPane .gsub").addEventListener("click",ev=>{const b=ev.target.closest("[data-gv]");if(b)showSub(b.dataset.gv)});
+  $p("gpList").addEventListener("click",async ev=>{const c=ev.target.closest("[data-copy]"),s=ev.target.closest("[data-see]");
+    if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent="Copied!";setTimeout(()=>c.textContent="Copy link",1500)}catch(x){}}
+    if(s){$p("gpGame").value=s.dataset.see;const[id,date]=s.dataset.see.split("|");$p("gpDay").value=upTo(id,date);showSub("dash");load()}});
+  function note(){
     if(key){$p("gpMsg").innerHTML="";return}
-    if(me&&me.users){$p("gpMsg").innerHTML='<div class="gmsg"><b>One-time step:</b> save the games PIN here once. After that nobody needs it again.<form id="gpKF"><input id="gpK" type="password" inputmode="numeric" maxlength="12" placeholder="Games PIN" aria-label="Games PIN"><button class="btn pri" type="submit">Save</button><span id="gpKE" style="color:#c62828;align-self:center"></span></form></div>';
-      $p("gpKF").onsubmit=async ev=>{ev.preventDefault();const k=$p("gpK").value.trim();if(!k){$p("gpKE").textContent="Enter the PIN first.";return}
-        const test=await LC.players(LC.today(),"",k); if(!test.ok){$p("gpKE").textContent="That PIN isn't right.";return}
-        try{await LCAUTH.saveGamesKey(k);key=k;keyMsg();load()}catch(x){$p("gpKE").textContent="Couldn't save."}}}
-    else $p("gpMsg").innerHTML='<div class="gmsg">Ask the admin to open Games once and save the games PIN.</div>';
+    if(!(me&&me.users)){$p("gpMsg").innerHTML='<div class="gmsg">🔒 Player names and the leaderboard are locked until Faseeha unlocks them once.</div>';return}
+    $p("gpMsg").innerHTML='<div class="gmsg">🔒 <b>Unlock player names and the leaderboard</b> (only once, for everyone): type the games PIN <form id="gpKF" style="display:inline-flex;gap:6px;flex-wrap:wrap;vertical-align:middle"><input id="gpK" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" aria-label="Games PIN" style="width:110px;min-height:38px"><button class="btn sm pri" type="submit">Unlock</button><span id="gpKE" style="color:#c62828;align-self:center"></span></form></div>';
+    $p("gpKF").onsubmit=async ev=>{ev.preventDefault();const k=$p("gpK").value.trim();if(!k){$p("gpKE").textContent="Enter the PIN.";return}
+      const t=await LC.players(LC.today(),"",k);if(!t.ok){$p("gpKE").textContent="That PIN isn't right.";return}
+      try{await LCAUTH.saveGamesKey(k);key=k;info={};note();load()}catch(x){$p("gpKE").textContent="Couldn't save."}};
   }
-  window.addEventListener("lc-me",async ev=>{me=ev.detail; $p("gpFull").href="https://littlechefgames.netlify.app/"+(/^mohddis$/i.test(me.name.trim())?"mohddis":"admin");
-    if(!loaded&&me.games&&window.LCAUTH){loaded=true;key=await LCAUTH.gamesKey();}});
-  window.LCGAMES={open:async()=>{if(!$p("gpGame").options.length&&!fillGames())return; if(!key&&window.LCAUTH)key=await LCAUTH.gamesKey(); keyMsg(); load()}};
+  window.addEventListener("lc-me",async ev=>{me=ev.detail;$p("gpHub").href=SITE;if(!ready&&me.games&&window.LCAUTH){ready=true;key=await LCAUTH.gamesKey()}});
+  window.LCGAMES={open:async()=>{if(!$p("gpGame").options.length&&!fillGames())return;if(!key&&window.LCAUTH)key=await LCAUTH.gamesKey();note();load()}};
   $p("gpGame").onchange=()=>{const[id,date]=$p("gpGame").value.split("|");$p("gpDay").value=upTo(id,date);load()};
-  $p("gpDay").onchange=load; $p("gpRefresh").onclick=load;
+  $p("gpDay").onchange=load;$p("gpRefresh").onclick=load;
+  setInterval(()=>{if(!$p("lcGamesPane").hidden&&!$p("gvDash").hidden)load()},60000);
 })();
 </script>
 <script>
