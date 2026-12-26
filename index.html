@@ -291,7 +291,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
 <nav id="lcTabs" aria-label="Dashboard sections">
   <span class="tl"><img src="logo.webp" alt="">Admin panel</span>
   <button type="button" data-tab="cal" class="on">📅 Content calendar</button>
-  <button type="button" data-tab="games" id="tabGames">🎮 Games dashboard</button>
+  <button type="button" data-tab="games" id="tabGames">🎮 Games</button>
   <button type="button" data-tab="allgames" id="tabAll">🕹️ All 14 games</button>
   <button type="button" data-tab="users" id="tabUsers" hidden>👥 Users</button>
   <span class="sp"></span><span class="who" id="tabWho"></span>
@@ -355,7 +355,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
 #lcGamesPane .gc .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px}
 </style>
 <div id="lcGamesPane" hidden>
-  <div class="gsub"><button type="button" data-gv="dash" class="on">📊 Dashboard</button><button type="button" data-gv="all">🎮 All 14 games</button>
+  <div class="gsub"><h2 style="margin:0;font-size:26px">🎮 Games</h2>
     <a class="btn sm" id="gpHub" href="https://littlechefgames.netlify.app/" target="_blank" rel="noopener" style="margin-left:auto">Open game site ↗</a></div>
   <div id="gpMsg"></div>
   <div id="gvDash">
@@ -376,7 +376,8 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
       <section class="card"><h3>Everyone who played</h3><div class="tw"><table><thead><tr><th>Instagram</th><th>Plays</th><th>Best</th><th>Follows</th><th>First</th><th>Last</th></tr></thead><tbody id="gpPl"></tbody></table></div></section>
     </div>
   </div>
-  <div id="gvAll" hidden><div class="glist" id="gpList"></div></div>
+  <div id="gpPlay" hidden style="position:fixed;inset:0;z-index:70;background:rgba(8,26,77,.7);display:grid;place-items:center;padding:12px"><div style="width:min(480px,100%);height:min(860px,96vh);background:#0b2d87;border-radius:26px;overflow:hidden;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff"><b id="gpPlayT" style="flex:1">Game</b><button class="btn sm" type="button" id="gpPlayX" style="background:#fff">✕ Close</button></div><iframe id="gpPlayF" title="Game" style="flex:1;border:0;background:#fff" allow="autoplay; fullscreen"></iframe></div></div>
+  <div id="gvAll"><h2 style="margin:22px 0 12px;font-size:24px">🕹️ All 14 games</h2><div class="glist" id="gpList"></div></div>
 </div>
 <script src="https://littlechefgames.netlify.app/games.js"></script>
 <script src="https://littlechefgames.netlify.app/lc.js"></script>
@@ -424,16 +425,17 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
     if(!ok())return; const L={live:"Live now",next:"Coming up",past:"Past game"};
     const ord={live:0,next:1,past:2};$p("gpList").innerHTML=LC_GAMES.slice().sort((a,b)=>ord[status(a)]-ord[status(b)]||(status(a)==="past"?b.date.localeCompare(a.date):a.date.localeCompare(b.date))).map(x=>{const s=status(x),r=LC.round(x.date,x.id),i=info[x.id+x.date],link=LC.gameLink?LC.gameLink(x.id):SITE+x.file;
       return `<div class="gc ${s==="live"?"live":""}"><div class="th" ${thumb(x)}>${x.thumb?"":"🎮"}</div><div class="bd"><span class="st ${s}">${L[s]}</span><h4>${e(x.title)}</h4><p>${e(x.blurb||"")}</p><div class="meta"><span>Runs <b>${fmt(r.start)} – ${fmt(r.last)}</b></span>${s==="next"?"":`<span>Players <b>${i?i.players:"…"}</b></span><span>${s==="live"?"Leading":"Winner"} <b>${i&&i.top?"@"+e(i.top):"–"}</b></span>`}</div></div>
-      <div class="acts"><a class="btn sm pri" href="${e(link)}" target="_blank" rel="noopener">Play ↗</a><button class="btn sm" type="button" data-copy="${e(link)}">Copy link</button>${s==="next"?"":`<button class="btn sm" type="button" data-see="${e(x.id)}|${e(x.date)}">See scores</button>`}</div></div>`}).join("");
+      <div class="acts"><button class="btn sm pri" type="button" data-play="${e(link)}" data-title="${e(x.title)}">▶ Play</button><a class="btn sm" href="${e(link)}" target="_blank" rel="noopener" title="Open in new tab">↗</a><button class="btn sm" type="button" data-copy="${e(link)}">Copy link</button>${s==="next"?"":`<button class="btn sm" type="button" data-see="${e(x.id)}|${e(x.date)}">See scores</button>`}</div></div>`}).join("");
   }
   async function loadInfo(){
     for(const x of LC_GAMES){if(status(x)==="next"||info[x.id+x.date])continue;const d=upTo(x.id,x.date);
       const [st,lb]=await Promise.all([LC.stats(d,x.id),LC.leaderboard(d,x.id,1,key)]);
       info[x.id+x.date]={players:st.ok?st.players:0,top:lb.ok&&lb.top[0]?lb.top[0].handle:""};renderList()}
   }
-  function showSub(v){document.querySelectorAll("#lcGamesPane [data-gv]").forEach(b=>b.classList.toggle("on",b.dataset.gv===v));$p("gvDash").hidden=v!=="dash";$p("gvAll").hidden=v!=="all";if(v==="all"){renderList();loadInfo()}}
-  document.querySelector("#lcGamesPane .gsub").addEventListener("click",ev=>{const b=ev.target.closest("[data-gv]");if(b)showSub(b.dataset.gv)});
-  $p("gpList").addEventListener("click",async ev=>{const c=ev.target.closest("[data-copy]"),s=ev.target.closest("[data-see]");
+  function showSub(v){renderList();loadInfo();if(v==="all")setTimeout(()=>$p("gvAll").scrollIntoView({behavior:"smooth"}),80);else window.scrollTo(0,0)}
+  
+  $p("gpList").addEventListener("click",async ev=>{const c=ev.target.closest("[data-copy]"),s=ev.target.closest("[data-see]"),pl=ev.target.closest("[data-play]");
+    if(pl){$p("gpPlayT").textContent=pl.dataset.title;$p("gpPlayF").src=pl.dataset.play;$p("gpPlay").hidden=false;return}
     if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent="Copied!";setTimeout(()=>c.textContent="Copy link",1500)}catch(x){}}
     if(s){$p("gpGame").value=s.dataset.see;const[id,date]=s.dataset.see.split("|");$p("gpDay").value=upTo(id,date);showSub("dash");load()}});
   function note(){
@@ -448,6 +450,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
   window.LCGAMES={sub:v=>showSub(v),open:async()=>{if(!$p("gpGame").options.length&&!fillGames())return;if(!key&&window.LCAUTH)key=await LCAUTH.gamesKey();note();load()}};
   $p("gpGame").onchange=()=>{const[id,date]=$p("gpGame").value.split("|");$p("gpDay").value=upTo(id,date);load()};
   $p("gpDay").onchange=load;$p("gpRefresh").onclick=load;
+  $p("gpPlayX").onclick=()=>{$p("gpPlay").hidden=true;$p("gpPlayF").src="about:blank"};
   setInterval(()=>{if(!$p("lcGamesPane").hidden&&!$p("gvDash").hidden)load()},60000);
 })();
 </script>
