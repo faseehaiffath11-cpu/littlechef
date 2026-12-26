@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Little Chef content calendar: a month planner for Instagram with two posts, one story, one reel and one game a day. Each day shows its designs, colour-coded by format, and opens a window with the picture, caption, hashtags, what to make and its status from To design to Posted. Navy, light blue and lime, with a Coming up list for the week and an AI caption helper.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef9fe,#081a4d);--panel:light-dark(#ffffff,#0f2a6e);--panel2:light-dark(#f4fbff,#13317e);--line:light-dark(#cfe6f3,#24479c);--ink:light-dark(#0b2d87,#eef6ff);--soft:light-dark(#4a63a8,#b9cdf2);--navy:#0b2d87;--blue:#1144b3;--lb:#cdeefb;--lime:#d9f7a6;--lime2:#b6dd73}
+:root{color-scheme:light dark;--bg:light-dark(#eef9fe,#081a4d);--panel:light-dark(#ffffff,#0f2a6e);--panel2:light-dark(#f4fbff,#13317e);--line:light-dark(#cfe6f3,#24479c);--ink:light-dark(#0b2d87,#eef6ff);--soft:light-dark(#4a63a8,#b9cdf2);--navy:#1652d9;--blue:#1144b3;--lb:#cdeefb;--lime:#d9f7a6;--lime2:#b6dd73}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ label{display:block;font-weight:600;font-size:13px;color:var(--soft);margin-bott
 #lcWho{display:none!important}
 
 html.lc-locked body>*:not(#lcGate){visibility:hidden}
-#lcGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#0b2d87;overflow:auto;font-family:Fredoka,system-ui,sans-serif}
+#lcGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:#1652d9;overflow:auto;font-family:Fredoka,system-ui,sans-serif}
 #lcGate::before{content:"";position:fixed;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.08) 3px,transparent 3.6px);background-size:40px 40px;pointer-events:none}
 #lcGate[hidden],#lcGate .gbox[hidden]{display:none!important}
 #lcGate .gwrap{position:relative;width:min(100%,430px)}
@@ -46,7 +46,7 @@ html.lc-locked body>*:not(#lcGate){visibility:hidden}
 #lcGate input:focus{outline:none;border-color:#1144b3;box-shadow:0 0 0 4px #dbe6ff}
 #lcGate input.pin{letter-spacing:8px}
 #lcGate input::placeholder{letter-spacing:0;color:#8fa3cf}
-#lcGate button{width:100%;min-height:52px;border-radius:999px;border:0;background:#0b2d87;color:#fff;font:700 17px Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #071f63;margin-top:4px}
+#lcGate button{width:100%;min-height:52px;border-radius:999px;border:0;background:#1652d9;color:#fff;font:700 17px Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #071f63;margin-top:4px}
 #lcGate button:active{transform:translateY(2px);box-shadow:0 4px 0 #071f63}
 #lcGate button:disabled{opacity:.6}
 #lcGate .gerr{min-height:20px;color:#c62828;font-size:14px;text-align:center}
@@ -375,7 +375,7 @@ html.lc-tab-games header.top,html.lc-tab-games main,html.lc-tab-games #lcWho{dis
       <section class="card"><h3>Everyone who played</h3><div class="tw"><table><thead><tr><th>Instagram</th><th>Plays</th><th>Best</th><th>Follows</th><th>First</th><th>Last</th></tr></thead><tbody id="gpPl"></tbody></table></div></section>
     </div>
   </div>
-  <div id="gpPlay" hidden style="position:fixed;inset:0;z-index:70;background:rgba(8,26,77,.7);display:grid;place-items:center;padding:12px"><div style="width:min(480px,100%);height:min(860px,96vh);background:#0b2d87;border-radius:26px;overflow:hidden;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff"><b id="gpPlayT" style="flex:1">Game</b><button class="btn sm" type="button" id="gpPlayX" style="background:#fff">✕ Close</button></div><iframe id="gpPlayF" title="Game" style="flex:1;border:0;background:#fff" allow="autoplay; fullscreen"></iframe></div></div>
+  <div id="gpPlay" hidden style="position:fixed;inset:0;z-index:70;background:rgba(8,26,77,.7);display:grid;place-items:center;padding:12px"><div style="width:min(480px,100%);height:min(860px,96vh);background:#1652d9;border-radius:26px;overflow:hidden;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:8px;padding:10px 14px;color:#fff"><b id="gpPlayT" style="flex:1">Game</b><button class="btn sm" type="button" id="gpPlayX" style="background:#fff">✕ Close</button></div><iframe id="gpPlayF" title="Game" style="flex:1;border:0;background:#fff" allow="autoplay; fullscreen"></iframe></div></div>
   <div id="gvAll"><h2 style="margin:22px 0 12px;font-size:24px">🕹️ Games</h2><div class="glist" id="gpList"></div></div>
 </div>
 <script src="https://littlechefgames.netlify.app/games.js"></script>
@@ -531,6 +531,11 @@ main{max-width:1280px;margin:0 auto;padding:18px clamp(12px,3vw,32px) 48px;displ
 
 <style>
 /* Playful cards look */
+.day{min-height:0!important;gap:3px!important}
+.dthumb{aspect-ratio:auto!important;height:64px;object-fit:cover}
+.more{font-size:11px;font-weight:600;color:var(--soft);padding:0 4px}
+.day:not(:has(.chipp)){min-height:70px!important}
+
 .tadm,.tttl{display:none!important}
 .top{background:var(--navy);color:#fff;padding:20px clamp(16px,3vw,40px) 64px;border-radius:0 0 40px 40px;position:relative;overflow:hidden}
 .top::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:rgba(205,238,251,.08);right:22%;top:-260px}
@@ -621,24 +626,24 @@ main{max-width:1360px;margin:0 auto;padding:0 clamp(12px,3vw,40px) 56px;display:
 .glink{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#d9f7a6;border:2px solid #b6dd73;border-radius:16px;padding:10px 12px;margin:8px 0;font-size:14px;color:#0b2d87}
 .glink b{font-weight:800}.glink a.u{color:#0b2d87;font-weight:700;word-break:break-all}
 .gtag{color:#0b2d87;font-weight:700;font-size:12px;margin-top:3px}
-#ckBtn{position:fixed;right:18px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#0b2d87;color:#fff;border:3px solid #d9f7a6;border-radius:999px;padding:6px 16px 6px 6px;font:700 15px/1 inherit;cursor:pointer;box-shadow:0 10px 28px rgba(11,45,135,.35)}
+#ckBtn{position:fixed;right:18px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#1652d9;color:#fff;border:3px solid #d9f7a6;border-radius:999px;padding:6px 16px 6px 6px;font:700 15px/1 inherit;cursor:pointer;box-shadow:0 10px 28px rgba(11,45,135,.35)}
 #ckBtn img{width:46px;height:46px;border-radius:50%;background:#cdeefb;object-fit:contain}
 #ckBtn[hidden],#ckP[hidden],#ckS[hidden]{display:none!important}
 #ckP{position:fixed;right:18px;bottom:18px;z-index:901;width:min(400px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));background:#fff;border:2px solid #cdeefb;border-radius:24px;box-shadow:0 18px 48px rgba(11,45,135,.3);display:flex;flex-direction:column;overflow:hidden}
-#ckP .ckh{display:flex;align-items:center;gap:10px;background:#0b2d87;color:#fff;padding:10px 12px}
+#ckP .ckh{display:flex;align-items:center;gap:10px;background:#1652d9;color:#fff;padding:10px 12px}
 #ckP .ckh img{width:44px;height:44px;border-radius:50%;background:#cdeefb;object-fit:contain}
 #ckP .ckh b{display:block;font-size:16px}#ckP .ckh span{font-size:12px;opacity:.85}
 #ckP .ckh button{margin-left:auto;background:#fff;color:#0b2d87;border:0;border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer}
 #ckM{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f3fbff}
 .ckm{max-width:88%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
-.ckm.u{align-self:flex-end;background:#0b2d87;color:#fff;border-bottom-right-radius:4px}
+.ckm.u{align-self:flex-end;background:#1652d9;color:#fff;border-bottom-right-radius:4px}
 .ckm.a{align-self:flex-start;background:#fff;color:#0b2d87;border:1.5px solid #cdeefb;border-bottom-left-radius:4px}
 .ckm.a .cc{display:block;margin-top:6px;background:none;border:1.5px solid #cdeefb;border-radius:999px;padding:3px 10px;font-size:12px;color:#0b2d87;cursor:pointer}
 #ckS{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}
 #ckS button{background:#d9f7a6;border:0;border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;color:#0b2d87;cursor:pointer}
 #ckF{display:flex;gap:8px;padding:10px 12px 12px}
 #ckF textarea{flex:1;resize:none;height:46px;min-height:0;border:2px solid #cdeefb;border-radius:14px;padding:10px;font:inherit;font-size:14px}
-#ckF button{background:#0b2d87;color:#fff;border:0;border-radius:14px;padding:0 16px;font-weight:700;cursor:pointer}
+#ckF button{background:#1652d9;color:#fff;border:0;border-radius:14px;padding:0 16px;font-weight:700;cursor:pointer}
 @media (max-width:600px){#ckP{right:12px;bottom:12px}#ckBtn span{display:none}#ckBtn{padding:6px}}
 
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
@@ -705,7 +710,7 @@ function render() {
     const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = ymd(d), L = by[k] || [];
     if (i === 35 && d.getMonth() !== m-1) break;
     const th = L.find(p => p.image), theme = (L[0] && L[0].theme) || "";
-    h += `<div class="day${d.getMonth() !== m-1 ? " out" : ""}${k === today() ? " td" : ""}${k === sel ? " sel" : ""}" data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmtDate(k))}, ${L.length} items"><div class="dn"><span>${d.getDate()}</span><em title="${esc(theme)}">${esc(theme)}</em></div>${th ? `<img class="dthumb" src="${esc(th.image)}" alt="" loading="lazy">` : ""}${L.map(p => `<button type="button" class="chipp f-${esc(p.format)}" data-pid="${esc(p.id)}" title="${esc(t12(p.time))} · ${esc(p.format)} · ${esc(p.title)} · ${esc(p.status)}"><b style="background:${(SM[p.status]||SM["To design"]).k === "Posted" ? "#0b2d87" : (p.status === "Approved" ? "#7fb52e" : p.status === "Designed" ? "#4f7dff" : p.status === "Needs footage" ? "#e0a800" : "#b5c2dc")}"></b><span>${esc(p.title)}</span></button>`).join("")}</div>`;
+    h += `<div class="day${d.getMonth() !== m-1 ? " out" : ""}${k === today() ? " td" : ""}${k === sel ? " sel" : ""}" data-day="${k}" role="button" tabindex="0" aria-label="${esc(fmtDate(k))}, ${L.length} items"><div class="dn"><span>${d.getDate()}</span><em title="${esc(theme)}">${esc(theme)}</em></div>${th ? `<img class="dthumb" src="${esc(th.image)}" alt="" loading="lazy">` : ""}${L.slice(0, 3).map(p => `<button type="button" class="chipp f-${esc(p.format)}" data-pid="${esc(p.id)}" title="${esc(t12(p.time))} · ${esc(p.format)} · ${esc(p.title)} · ${esc(p.status)}"><b style="background:${(SM[p.status]||SM["To design"]).k === "Posted" ? "#0b2d87" : (p.status === "Approved" ? "#7fb52e" : p.status === "Designed" ? "#4f7dff" : p.status === "Needs footage" ? "#e0a800" : "#b5c2dc")}"></b><span>${esc(p.title)}</span></button>`).join("")}${L.length > 3 ? `<span class="more">+${L.length - 3} more</span>` : ""}</div>`;
   }
   $("cal").innerHTML = h;
   renderDay(); renderWeek(); renderGame(); hello();
